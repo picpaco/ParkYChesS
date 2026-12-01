@@ -19,7 +19,7 @@ public class Queen extends SliderPiece {
     public List<Move> getPseudoLegalMoves(@NotNull Position from, @NotNull Board chessboard) {
         List<Move> queenPseudoLegalMoves = new ArrayList<>();
         List<List<Position>> allQueenFilesRanksAndDiagonals =
-                PseudoLegalPiecesPositionsInitializer.getQueenPseudoLegalPositions(from);
+                PiecesReachableSquares.getQueenPseudoLegalPositions(from);
         for (List<Position> positionsAlongOneDirection : allQueenFilesRanksAndDiagonals) {
             List<Move> pseudoLegalMovesInOneDirection = getPseudoLegalMovesInDirection(positionsAlongOneDirection,
                     from, chessboard);

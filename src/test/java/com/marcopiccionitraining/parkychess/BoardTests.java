@@ -8,6 +8,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 
 import static com.marcopiccionitraining.parkychess.model.FENPositions.*;
@@ -31,9 +34,20 @@ public class BoardTests {
         List<Position> allPiecesPositions = gameState.getChessboard().getPiecesPositions();
         List<Position> blackPiecesPositions = gameState.getChessboard().getPiecesPositionsForColor(PlayerColor.BLACK);
         List<Position> whitePiecesPositions = gameState.getChessboard().getPiecesPositionsForColor(PlayerColor.WHITE);
-        for (Position position : allPiecesPositions) {
+        List<Position> whiteAndBlackPiecesPositions = gameState.getChessboard().getPiecesPositionsForColor(PlayerColor.WHITE);
+        whiteAndBlackPiecesPositions.addAll(blackPiecesPositions);
+        HashSet<Position> sortedAllPiecesPositions = new HashSet<>(allPiecesPositions);
+        HashSet<Position> sortedWhiteAndBlackPiecesPositions = new HashSet<>(sortedAllPiecesPositions);
+        assertEquals(sortedAllPiecesPositions, sortedWhiteAndBlackPiecesPositions,
+                "allPiecesPositions and whiteAndBlackPiecesPositions collections do not contain the same slements.");
+        for (Position position : whitePiecesPositions) {
             Piece piece = gameState.getChessboard().getPiece(position);
-            log.error("Analyzing all pieces positions: found piece {} which has color {}", position, piece.getColor());
+            log.error("Analyzing all white pieces positions: found {} piece: {}.", piece.getColor(),position);
+            assertTrue(allPiecesPositions.contains(position));
+        }
+        for (Position position : blackPiecesPositions) {
+            Piece piece = gameState.getChessboard().getPiece(position);
+            log.error("Analyzing all black pieces positions: found {} piece: {}.", piece.getColor(), position);
             assertTrue(allPiecesPositions.contains(position));
         }
     }

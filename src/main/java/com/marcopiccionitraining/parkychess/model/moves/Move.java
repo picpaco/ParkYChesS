@@ -26,52 +26,67 @@ public abstract class Move implements Command {
     private Piece capturedPiece;
 
     public boolean isLegal (@NonNull Board chessboard) {
+        log.debug("Checking if move {} is legal for {}:", this, chessboard.getCurrentPlayerColor());
         assert chessboard.getPiece(from) != null : "There must be a piece on the from square " + from;
-        boolean isLegalFlag = true;
         LocalGameState localGameState = new LocalGameState(chessboard);
         execute(chessboard);
-        assert !(chessboard.isEmpty(getTo())) : "There should be a piece on the {} square now." + to;
+        assert !(chessboard.isEmpty(getTo())) : "There should be a piece on the 'to' square " + to;
         Piece pieceMoved = chessboard.getPiece(to);
-        log.debug("Checking if move {} is legal:", this);
-        List<Position> opponentPiecesPositions = chessboard.getPiecesPositionsForColor(
-                PlayerColor.getOpponentColor(pieceMoved.getColor()));
-        log.debug("Getting a list of the opponent pieces' positions: {}", opponentPiecesPositions);
-        outerLoop:
+        PlayerColor opponentColor = PlayerColor.getOpponentColor(pieceMoved.getColor());
+        log.debug("Opponent's color: {}", opponentColor);
+        List<Position> opponentPiecesPositions = chessboard.getPiecesPositionsForColor(opponentColor);
+        log.debug("@#$Current player color: {}", chessboard.getCurrentPlayerColor());
         for (Position opponentPiecePosition : opponentPiecesPositions) {
             Piece opponentPiece = chessboard.getPiece(opponentPiecePosition);
-            List<Move> opponentPiecePseudolegalMoves = new ArrayList<>();
-            if (opponentPiece.getName().equals(PieceNames.PAWN)) {
-                //TODO see if Pawn.canCaptureOpponentKing can be applied.
-                Pawn opponentPawn = (Pawn)opponentPiece;
-                opponentPiecePseudolegalMoves.addAll
-                        (opponentPawn.getPseudolegalCaptureMovesAndPromotions(opponentPiecePosition, chessboard));
-            } else {
-                if (opponentPiece.getName().equals(PieceNames.KING)) {
-                    //TODO see if king.canCaptureOpponentKing can be applied.
-                    King opponentKing = (King) opponentPiece;
-                    opponentPiecePseudolegalMoves.addAll
-                            (opponentKing.getPseudoLegalMoves(opponentPiecePosition, chessboard));
-                } else {
-                    opponentPiecePseudolegalMoves.addAll
-                            (opponentPiece.getPseudoLegalMoves(opponentPiecePosition, chessboard));
-                }
-            }
-            log.debug("For opponent's piece {}, get its pseudolegal moves: {}, ",opponentPiece, opponentPiecePseudolegalMoves);
-            log.info("Pawn advances of one and two steps are excluded because they are not captures.");
-            for (Move opponentPieceMove : opponentPiecePseudolegalMoves) {
-                log.debug("If the 'to' position of an opponent's pseudolegal move is the same as ");
-                log.debug(" the friendly king's current position, then this is NOT a legal move.");
-                log.debug("Analyzing {}'s move {} {} ", opponentPiece.getColor(), opponentPieceMove.name, opponentPieceMove);
-                log.debug("{} king is in {}", pieceMoved.getColor(), chessboard.getKingPosition(pieceMoved.getColor()));
-                if (opponentPieceMove.to.equals(chessboard.getKingPosition(pieceMoved.getColor()))) {
-                        isLegalFlag = false;
-                        break outerLoop;
-                }
+            log.debug("Opponent piece: {}", opponentPiece);
+            if (opponentPiece.canCaptureOpponentKing(opponentPiecePosition,
+                    chessboard.getCurrentPlayerColor(), chessboard)) {
+                undo (chessboard, localGameState);
+                return false;
             }
         }
-        log.error("Move {} is {}", this, (isLegalFlag ? "legal." : "not legal."));
+        log.trace("Invoking undo dynamically (in one of the descendants)");
         undo (chessboard, localGameState);
-        return isLegalFlag;
+        assert !(chessboard.isEmpty(from)) : "The 'from' square of " + name + " should not be empty.";
+        log.error("Move {} undone.", this);
+        return true;
+     //       if (!(chessboard.isEmpty(opponentPiecePosition))) {
+       //         if (!((opponentPiece.getColor()).equals((chessboard.getPiece(from)).getColor()))) {
+         //           opponentPiecePseudolegalMoves.add(new StandardMove(from, opponentPiecePosition));
+           //         break;
+            //    }
+            //    if (opponentPiece.getName().equals(PieceNames.PAWN)) {
+                    //TODO see if Pawn.canCaptureOpponentKing can be applied.
+             //       Pawn opponentPawn = (Pawn)opponentPiece;
+               //     opponentPiecePseudolegalMoves.addAll (opponentPawn.
+                 //           getPseudolegalCaptureMovesAndPromotions(opponentPiecePosition, chessboard));
+            //    }
+            //    if (opponentPiece.getName().equals(PieceNames.KING)) {
+            //        //TODO see if king.canCaptureOpponentKing can be applied.
+             //       King opponentKing = (King) opponentPiece;
+             //       opponentPiecePseudolegalMoves.addAll(opponentKing.getPseudoLegalMoves(opponentPiecePosition, chessboard));
+             //   } else {
+             //       opponentPiecePseudolegalMoves.addAll(opponentPiece.getPseudoLegalMoves(opponentPiecePosition, chessboard));
+             //   }
+              //  opponentPiecePseudolegalMoves.add(new StandardMove(from, opponentPiecePosition));
+           // } else {
+             //   log.error("For opponent's piece {}, get its pseudolegal moves: {}, ",opponentPiece, opponentPiecePseudolegalMoves);
+             //   log.info("Pawn advances of one and two steps are excluded because they are not captures.");
+         //   for (Move opponentPieceMove : opponentPiecePseudolegalMoves) {
+           //     log.debug("If the 'to' position of an opponent's pseudolegal move is the same as ");
+          //      log.debug(" the friendly king's current position, then this is NOT a legal move.");
+            //    log.error("Analyzing {}'s move {} {} ", opponentPiece.getColor(), opponentPieceMove.name, opponentPieceMove);
+            //    log.debug("{} king is in {}", pieceMoved.getColor(), chessboard.getKingPosition(pieceMoved.getColor()));
+             //   if (opponentPieceMove.to.equals(chessboard.getKingPosition(pieceMoved.getColor()))) {
+              //          isLegalFlag = false;
+               //         break outerLoop;
+               // }
+           // }
+     //   log.error("Move {} is {}", this, (isLegalFlag ? "legal." : "not legal."));
+   //     undo (chessboard, localGameState);
+   //     assert !(chessboard.isEmpty(from)) : "The 'from' square of " + name + " should not be empty.";
+   //     log.error("Move {} undone.", this);
+   //     return true;
     }
 
     @Override
@@ -88,7 +103,7 @@ public abstract class Move implements Command {
 
     @Override
     public String toString() {
-        return "" + from + to;
+        return name + " " + from + to;
     }
 
     public abstract boolean execute (Board chessboard);

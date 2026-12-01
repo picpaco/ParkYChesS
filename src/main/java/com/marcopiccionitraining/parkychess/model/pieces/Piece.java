@@ -13,19 +13,24 @@ import java.util.Objects;
 
 /**
  * Chess pieces representation.
+ * @see com.marcopiccionitraining.parkychess.model.pieces.Bishop
+ * @see com.marcopiccionitraining.parkychess.model.pieces.King
+ * @see com.marcopiccionitraining.parkychess.model.pieces.Knight
+ * @see com.marcopiccionitraining.parkychess.model.pieces.Pawn
+ * @see com.marcopiccionitraining.parkychess.model.pieces.Queen
+ * @see com.marcopiccionitraining.parkychess.model.pieces.Rook
+ * @see com.marcopiccionitraining.parkychess.model.pieces
  */
 @Slf4j
 public abstract class Piece {
 
     @Getter
-    private final PlayerColor color;
+    final PlayerColor color;
 
-    @Getter
-    @Setter
+    @Getter @Setter
     private PieceNames name;
 
-    @Getter
-    @Setter
+    @Getter @Setter
     private boolean isFlaggedAsHavingAlreadyMoved;
 
     @Getter
@@ -38,31 +43,39 @@ public abstract class Piece {
 
     public abstract Piece copy();
 
-    //TODO: decide if it is better to add the argument 'from' everywhere or to have pieces store their own position.
+    /**
+     * A pseudolegal move includes all the positions the current piece can reach.
+     * It does not consider that by moving the current piece can discover a check
+     * to its own king. This will be taken into consideration in the checks for
+     * move legality.
+     * @param from Position used to compute the pseudolegal moves.
+     * @param chessboard The chessboard.
+     * @return a list of pseudolegal moves of the current piece located in from.
+     */
     public abstract List<Move> getPseudoLegalMoves(@NonNull Position from, @NonNull Board chessboard);
 
-    public boolean canCaptureOpponentKing(@NonNull Position from, @NonNull Board chessboard) {
-        assert chessboard.getPiece(from) == null ||
-                chessboard.getPiece(from).getName().equals(PieceNames.BISHOP) ||
-                chessboard.getPiece(from).getName().equals(PieceNames.ROOK) ||
-                chessboard.getPiece(from).getName().equals(PieceNames.QUEEN) ||
-                chessboard.getPiece(from).getName().equals(PieceNames.KNIGHT) :
-                "If there is a piece on " + from + ", it must be a slider (bishop, rook, or queen) or a knight.";
-        log.trace("There is a piece on {}: {}", from, chessboard.getPiece(from));
+    public boolean canCaptureOpponentKing(@NonNull Position from,
+                                          @NonNull PlayerColor opponentKingColor,
+                                          @NonNull Board chessboard) {
+        assert !(opponentKingColor.equals(getColor())) : "Opponent king's color (" + opponentKingColor +
+                ") in the argument should not be the same as this piece's color: " + getColor();
+        log.error("On {} there is a {}", from, chessboard.getPiece(from));
         List<Move> piecePseudolegalMoves = getPseudoLegalMoves(from, chessboard);
-        log.debug("{} {} pseudolegal moves (used to check if can capture opponent's king): {}",
-                getColor(), getName(), piecePseudolegalMoves);
+        log.error("pseudolegal moves (used to check if {} can capture opponent's king): {}",
+                chessboard.getPiece(from), piecePseudolegalMoves);
         for (Move move : piecePseudolegalMoves) {
-            if (chessboard.isEmpty(move.getTo())) {
-                continue;
-            }
-            Piece piece = chessboard.getPiece(move.getTo());
-            assert !(piece.getColor().equals(chessboard.getPiece(from).getColor())) :
-                    "Piece at 'to' position must be of opposite color with respect to piece at from position";
-            if (piece.getName().equals(PieceNames.KING)) {
-                return true;
+            if (!(chessboard.isEmpty(move.getTo()))) {
+                Piece targetPiece = chessboard.getPiece(move.getTo());
+                assert !(targetPiece.getColor().equals(getColor())) :
+                        "Piece at 'to' position must be of opposite color with respect to piece at from position";
+                if (targetPiece.getName().equals(PieceNames.KING)) {
+                    log.error("Piece {}{} can capture {}'s king in {}", chessboard.getPiece(from),from,
+                            opponentKingColor, move.getTo());
+                    return true;
+                }
             }
         }
+        log.error("Can {} capture opponent's {} king? NO", chessboard.getPiece(from), opponentKingColor);
         return false;
     }
 
@@ -71,7 +84,7 @@ public abstract class Piece {
         if (this == obj) return true;
         if (!(obj instanceof Piece piece)) return false;
         return piece.pieceId == pieceId;
-        //   return hashCode() == piece.hashCode();
+      //  return hashCode() == piece.hashCode();
     }
 
     @Override

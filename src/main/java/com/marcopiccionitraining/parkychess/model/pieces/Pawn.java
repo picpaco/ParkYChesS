@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import static com.marcopiccionitraining.parkychess.model.PseudoLegalPiecesPositionsInitializer.getPawnCapturePseudoLegalPositions;
+import static com.marcopiccionitraining.parkychess.model.PiecesReachableSquares.getPawnCapturePseudoLegalPositions;
 
 @Slf4j
 public class Pawn extends Piece {
@@ -89,11 +89,11 @@ public class Pawn extends Piece {
         int lastRowNumber;
         List<Move> captureMoves = new ArrayList<>();
         if (chessboard.getPiece(from).getColor().equals(PlayerColor.BLACK)) {
-            pseudoLegalPawnCapturePositions = PseudoLegalPiecesPositionsInitializer.
+            pseudoLegalPawnCapturePositions = PiecesReachableSquares.
                     getPawnCapturePseudoLegalPositions(from, PlayerColor.BLACK);
             lastRowNumber = 7;
         } else {
-            pseudoLegalPawnCapturePositions = PseudoLegalPiecesPositionsInitializer.
+            pseudoLegalPawnCapturePositions = PiecesReachableSquares.
                     getPawnCapturePseudoLegalPositions(from, PlayerColor.WHITE);
             lastRowNumber = 0;
         }
@@ -158,89 +158,6 @@ public class Pawn extends Piece {
         return captureMoves;
     }
 
-    /*
-    public List<Move> getPseudolegalCaptureMovesAndPromotions(@NonNull Position from, @NonNull Board chessboard) {
-        //FIXME: reflection: this method is invoked twice via polymorphic calls with both current color black and white.
-        //FIXME Problem: it is needed by pawns of the opposite color when checking the legality of a move:
-        // solved with adding a parameter color to the call.
-        //FIXME: Example: White: Ke1, Pc4, Pd4; Black: ke8, pc5, pd5. White to move.
-        //FIXME: White has 2 possible pseudolegal moves: c4d5 and d4c5.
-        //FIXME: To check if c4d5 is legal consider the possible answers for black:
-        // ke8d8, ke8d7, ke8e7, ke8f8, ke8f7, c5c4, c5d4. None of these captures the white king on e1,
-        // therefore c4d5 is legal.
-        assert isPawnDirectionCorrect() : "Pawn direction is not correct.";
-        List<Position> pseudoLegalPawnCapturePositions;
-        int lastRowNumber;
-        List<Move> captureMoves = new ArrayList<>();
-        if (chessboard.getPiece(from).getColor().equals(PlayerColor.BLACK)) {
-            pseudoLegalPawnCapturePositions = PseudoLegalPiecesPositionsInitializer.
-                    getPawnCapturePseudoLegalPositions(from, PlayerColor.BLACK);
-            lastRowNumber = 7;
-        } else {
-            pseudoLegalPawnCapturePositions = PseudoLegalPiecesPositionsInitializer.
-                    getPawnCapturePseudoLegalPositions(from, PlayerColor.WHITE);
-            lastRowNumber = 0;
-        }
-        log.debug("pseudoLegalPawnCapturePositions for {}: {}",
-                chessboard.getCurrentPlayerColor(), pseudoLegalPawnCapturePositions);
-        for (Position capturePosition : pseudoLegalPawnCapturePositions) {
-            if (chessboard.isEmpty(capturePosition)) {
-                log.debug("{} cannot perform a standard capture on {} because {} is empty.",
-                        chessboard.getCurrentPlayerColor(), capturePosition, capturePosition);
-                if ((from.getRow() == 3 && getColor().equals(PlayerColor.WHITE)) ||
-                        (from.getRow() == 4 && getColor().equals(PlayerColor.BLACK))){
-                    if (capturePosition.equals(chessboard.getPawnSkippedPosition(
-                        PlayerColor.getOpponentColor(getColor())))) {
-                        if (chessboard.canCaptureEnPassant(chessboard.getCurrentPlayerColor())) {
-                            log.debug("Adding an en passant capture from {} to {}.", from, capturePosition);
-                            captureMoves.add(new EnPassantCapture(from, capturePosition, chessboard));
-                        } else {
-                            log.debug("Cannot capture en passant on {}. Possible reasons: last executed move is not " +
-                                    "the correct double move, or the attacking pawn is not in the right position.", capturePosition);
-                        }
-                    } else {
-                        log.debug("{} cannot capture en passant on {} because {} does not match pawn skipped position: {}.",
-                                getColor(), capturePosition, capturePosition,
-                                chessboard.getPawnSkippedPosition(PlayerColor.getOpponentColor(getColor())));
-                    }
-                } else {
-                    log.debug("{} cannot capture en passant on {} because the attacking pawn is not on the correct row.",
-                            getColor(), capturePosition);
-                }
-            } else {
-                if (!((chessboard.getPiece(capturePosition).getColor()).equals(
-                        (chessboard.getPiece(from).getColor())))) {
-                    if (capturePosition.getRow() == lastRowNumber) {
-                        log.debug("Capturing with promotion.");
-                        PawnPromotionMove pawnPromotionToQueenMove = new PawnPromotionMove(from, capturePosition,
-                                new Queen(getColor()), chessboard.getPiece(capturePosition));
-                        captureMoves.add(pawnPromotionToQueenMove);
-                        PawnPromotionMove pawnPromotionToRookMove = new PawnPromotionMove(from, capturePosition,
-                                new Rook(getColor()), chessboard.getPiece(capturePosition));
-                        captureMoves.add(pawnPromotionToRookMove);
-                        PawnPromotionMove pawnPromotionToBishopMove = new PawnPromotionMove(from, capturePosition,
-                                new Bishop(getColor()), chessboard.getPiece(capturePosition));
-                        captureMoves.add(pawnPromotionToBishopMove);
-                        PawnPromotionMove pawnPromotionToKnightMove = new PawnPromotionMove(from, capturePosition,
-                                new Knight(getColor()), chessboard.getPiece(capturePosition));
-                        captureMoves.add(pawnPromotionToKnightMove);
-                    } else {
-                        StandardMove standardMove = new StandardMove(from, capturePosition);
-                        log.debug("Regular pawn capture: {}. A {} {} captures a {} {}.", standardMove,
-                                chessboard.getPiece(from).getColor(), chessboard.getPiece(from).getName(),
-                                chessboard.getPiece(capturePosition).getColor(),
-                                chessboard.getPiece(capturePosition).getName());
-                        captureMoves.add(standardMove);
-                    }
-                } else {
-                    log.debug("Cannot capture friendly piece.");
-                }
-            }
-        }
-        log.debug("Capture moves at getPseudolegalCaptureMovesAndPromotions exit: {}.", captureMoves);
-        return captureMoves;
-    }
-*/
     public boolean isOnStartingSquare (@NonNull Position from, @NonNull PlayerColor color) {
         assert isPawnDirectionCorrect() : "Pawn direction is not correct.";
         if (color.equals(PlayerColor.BLACK)) {
@@ -260,7 +177,9 @@ public class Pawn extends Piece {
     }
 
     @Override
-    public boolean canCaptureOpponentKing (@NonNull Position from, @NonNull Board chessboard) {
+    public boolean canCaptureOpponentKing (@NonNull Position from,
+                                           @NonNull PlayerColor opponentPlayerColor,
+                                           @NonNull Board chessboard) {
         assert isPawnDirectionCorrect() : "Pawn direction is not correct.";
         assert chessboard.getPiece(from) == null || chessboard.getPiece(from).getName().equals(PieceNames.PAWN) :
             "If there is a piece on " + from + ", it must be a pawn.";

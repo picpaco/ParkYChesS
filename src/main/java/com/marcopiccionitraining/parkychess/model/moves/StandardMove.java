@@ -6,19 +6,14 @@ import com.marcopiccionitraining.parkychess.model.PlayerColor;
 import com.marcopiccionitraining.parkychess.model.pieces.PieceNames;
 import com.marcopiccionitraining.parkychess.model.Position;
 import com.marcopiccionitraining.parkychess.model.pieces.Piece;
-import lombok.Getter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;
 
 @Slf4j
-    @Getter
     public class StandardMove extends Move {
-    /**
-     * Represents the status of the piece which is about to make this Standard move.
-     * As a default is false, but can be set to true in case of input of the position in FEN.
-     */
+
     public StandardMove(@NonNull Position from, @NonNull Position to) {
         setFrom(from);
         setTo(to);
@@ -27,100 +22,136 @@ import java.util.Objects;
 
     @Override
     public boolean execute (@NonNull Board chessboard) {
-        log.error("Executing standard move {}{}.", getFrom(), getTo());
+        log.error("Executing standard move {}{}{}.", chessboard.getPiece(getFrom()),getFrom(), getTo());
         assert !(chessboard.isEmpty(getFrom())) : "There must be a piece on " + getFrom();
         boolean isCaptureOrPawnMove = false;
-        Piece pieceToMove = chessboard.getPiece(getFrom());
-        pieceToMove.setFlaggedAsHavingAlreadyMoved(true);
-        if (!chessboard.isEmpty(getTo())) {
-            if (!(chessboard.getPiece(getTo()).getColor().equals(chessboard.getPiece(getFrom()).getColor()))) {
-                log.debug("Saving captured piece: {}", chessboard.getPiece(getTo()));
-                setCapturedPiece(chessboard.getPiece(getTo()));
-                isCaptureOrPawnMove = true;
-            } else {
-                log.error("The piece on {} is a friendly piece. I expected an enemy piece.", getTo());
-                assert false : "The piece on " + getTo() + " should be an enemy piece.";
-            }
+        Piece pieceThatMoves = chessboard.getPiece(getFrom());
+        log.error("Piece that moves is {}", pieceThatMoves);
+        pieceThatMoves.setFlaggedAsHavingAlreadyMoved(true);
+        if (!(chessboard.isEmpty(getTo()))) {
+            setCapturedPiece (chessboard.getPiece(getTo()));
+            chessboard.setCapturedPiece(getCapturedPiece());
+            assert !((getCapturedPiece().getColor()).equals(pieceThatMoves.getColor())) :
+                    "" + chessboard.getPiece(getFrom()) + getFrom() + getTo() +
+                    " is a pseudolegal move: there should not be the friendly piece " +
+                    chessboard.getPiece(getTo()).toString() + " on " + getTo();
+            log.debug("Saved captured piece: {}", getCapturedPiece());
+            isCaptureOrPawnMove = true;
+            chessboard.setPiece(pieceThatMoves, getTo());
+            assert !(chessboard.isEmpty(getTo())) : "The capturing piece must exist at position " + getTo();
+            chessboard.setEmpty(getFrom());
+            assert chessboard.isEmpty(getFrom()) : "Position " + getFrom() + " should be empty.";
+        } else {
+            chessboard.setPiece(pieceThatMoves, getTo());
+            assert !(chessboard.isEmpty(getTo())) : "The capturing piece must exist at position " + getTo();
+            chessboard.setEmpty(getFrom());
+            assert chessboard.isEmpty(getFrom()) : "Position " + getFrom() + " should be empty.";
         }
-        chessboard.setPiece(pieceToMove, getTo());
-        assert !(chessboard.isEmpty(getTo())) : "The capturing piece must exist at position " + getTo();
-        chessboard.setEmpty(getFrom());
-        assert chessboard.isEmpty(getFrom()) : "Position " + getFrom() + " should be empty.";
-        if (pieceToMove.getName().equals(PieceNames.KING)) {
-            if (pieceToMove.getColor().equals(PlayerColor.WHITE)) {
+        if (pieceThatMoves.getName().equals(PieceNames.PAWN)) {
+                log.debug("Moving a pawn from {} to {}.", getFrom(), getTo());
+                isCaptureOrPawnMove = true;
+        }
+        if (pieceThatMoves.getName().equals(PieceNames.KING)) {
+            log.error("Is {} king flagged as having already moved? {}", pieceThatMoves.getColor(),
+                    pieceThatMoves.isFlaggedAsHavingAlreadyMoved());
+            if (pieceThatMoves.getColor().equals(PlayerColor.WHITE)) {
                 chessboard.setWhiteKingPosition(getTo());
+                log.debug("White king position just set to {}.", chessboard.getWhiteKingPosition());
                 chessboard.setWhiteKingsideCastlingPossibleFromFEN(false);
                 chessboard.setWhiteQueensideCastlingPossibleFromFEN(false);
             } else {
                 chessboard.setBlackKingPosition(getTo());
+                log.debug("Black king position just set to {}.", chessboard.getBlackKingPosition());
                 chessboard.setBlackKingsideCastlingPossibleFromFEN(false);
                 chessboard.setBlackQueensideCastlingPossibleFromFEN(false);
             }
-        }
-        if (pieceToMove.getName().equals(PieceNames.ROOK)){
-            if (pieceToMove.getColor().equals(PlayerColor.WHITE)){
-                if (Objects.equals(chessboard.getPiece(7, 7), pieceToMove)) {
-                    chessboard.setWhiteKingsideCastlingPossibleFromFEN(false);
-                } else {
-                    if (Objects.equals(chessboard.getPiece(7, 0), pieceToMove)) {
-                        chessboard.setWhiteQueensideCastlingPossibleFromFEN(false);
+            if (pieceThatMoves.getName().equals(PieceNames.ROOK)) {
+                if (pieceThatMoves.getColor().equals(PlayerColor.WHITE)) {
+                    if (Objects.equals(chessboard.getPiece(7, 7), pieceThatMoves)) {
+                        chessboard.setWhiteKingsideCastlingPossibleFromFEN(false);
+                    } else {
+                        if (Objects.equals(chessboard.getPiece(7, 0), pieceThatMoves)) {
+                            chessboard.setWhiteQueensideCastlingPossibleFromFEN(false);
+                        }
                     }
-                }
-            } else {
-                if (Objects.equals(chessboard.getPiece(0, 0), pieceToMove)) {
-                    chessboard.setBlackKingsideCastlingPossibleFromFEN(false);
                 } else {
-                    if (Objects.equals(chessboard.getPiece(0, 7), pieceToMove)) {
+                    if (Objects.equals(chessboard.getPiece(0, 0), pieceThatMoves)) {
                         chessboard.setBlackQueensideCastlingPossibleFromFEN(false);
+                    } else {
+                        if (Objects.equals(chessboard.getPiece(0, 7), pieceThatMoves)) {
+                            chessboard.setBlackKingsideCastlingPossibleFromFEN(false);
+                        }
                     }
                 }
             }
         }
-        if (pieceToMove.getName().equals(PieceNames.PAWN)) {
-            isCaptureOrPawnMove = true;
-        }
-        log.debug("Chessboard after executing {}: {}", this, chessboard);
-        log.debug ("Just executed {} {}.", getName(), this);
+        log.debug("Piece has already moved? {}", pieceThatMoves.isFlaggedAsHavingAlreadyMoved());
+        log.error("Chessboard after executing {}: {}", this, chessboard);
+        log.debug ("Just executed {}.", this);
         log.debug("{} should be empty: {}. On {} there should be a {}.",
                 getFrom(), chessboard.isEmpty(getFrom()), getTo(), chessboard.getPiece(getTo()));
         return isCaptureOrPawnMove;
     }
 
     @Override
-    public void undo (@NonNull Board chessboard, LocalGameState localGameState) {
+    public void undo (@NonNull Board chessboard, @NonNull LocalGameState localGameState) {
         log.error("Undoing standard move {}{}", getFrom(), getTo());
-        assert !(chessboard.isEmpty(getTo())) : "The capturing piece must exist at 'to' position " + getTo();
-        Piece piece = chessboard.getPiece(getTo());
-        if (localGameState.getPieceMovedLast() != null) {
-            piece.setFlaggedAsHavingAlreadyMoved(localGameState.getPieceMovedLast().isFlaggedAsHavingAlreadyMoved());
-        } else {
-            piece.setFlaggedAsHavingAlreadyMoved(false);
-        }
+        assert !(chessboard.isEmpty(getTo())) : "The moved capturingPiece must exist at 'to' position " + getTo();
+        assert chessboard.isEmpty(getFrom()) : "Position " + getFrom() + " should be empty.";
+        chessboard.setLastExecutedMove(localGameState.getLastExecutedMove());
         chessboard.setCurrentPlayerColor(localGameState.getCurrentPlayerColor());
         if (localGameState.getPawnSkippedPosition() != null) {
             chessboard.setPawnSkippedPosition(localGameState.getCurrentPlayerColor(),
                     localGameState.getPawnSkippedPosition());
         }
-        chessboard.setPiece(piece, getFrom());
-        if (piece.getName().equals(PieceNames.KING)) {
-            if (piece.getColor().equals(PlayerColor.WHITE)) {
+        log.debug("Local game state: {}", localGameState);
+        Piece capturingPiece = localGameState.getChessboard().getPiece(getTo());
+        log.debug("Is from position {} empty? {}", getFrom(), chessboard.isEmpty(getFrom()));
+        chessboard.setPiece(capturingPiece, getFrom());
+        log.debug("Just set {} back to {}.", capturingPiece, getFrom());
+        if (capturingPiece.getName().equals(PieceNames.KING)) {
+            if (capturingPiece.getColor().equals(PlayerColor.WHITE)) {
+                //chessboard.setWhiteKingPosition(localGameState.getChessboard().getKingPosition(PlayerColor.WHITE));
                 chessboard.setWhiteKingPosition(getFrom());
+                log.debug("White King position just set to {}.", getFrom());
+                capturingPiece.setFlaggedAsHavingAlreadyMoved(localGameState.isWhiteKingFlaggedAsHavingAlreadyMoved());
                 chessboard.setWhiteQueensideCastlingPossibleFromFEN(localGameState.isWhiteQueensideCastlingPossible());
                 chessboard.setWhiteKingsideCastlingPossibleFromFEN(localGameState.isWhiteKingsideCastlingPossible());
             }  else  {
+                //chessboard.setBlackKingPosition(localGameState.getChessboard().getKingPosition(PlayerColor.BLACK));
                 chessboard.setBlackKingPosition(getFrom());
+                log.debug("Black King position just set to {}.", getFrom());
+                capturingPiece.setFlaggedAsHavingAlreadyMoved(localGameState.isBlackKingFlaggedAsHavingAlreadyMoved());
                 chessboard.setBlackQueensideCastlingPossibleFromFEN(localGameState.isBlackQueensideCastlingPossible());
                 chessboard.setBlackKingsideCastlingPossibleFromFEN(localGameState.isBlackKingsideCastlingPossible());
             }
+            log.error("Is {} king flagged as having already moved? {}", capturingPiece.getColor(),
+                    capturingPiece.isFlaggedAsHavingAlreadyMoved());
         }
-        log.debug ("Just set {} back on {}.", piece, getFrom());
+        if (capturingPiece.getName().equals(PieceNames.ROOK)) {
+            if (capturingPiece.getColor().equals(PlayerColor.WHITE)) {
+                if(Objects.equals(capturingPiece, chessboard.getPiece(7, 7))) {
+                    capturingPiece.setFlaggedAsHavingAlreadyMoved(localGameState.isWhiteKingsideRookFlaggedAsHavingAlreadyMoved());
+                } else if(Objects.equals(capturingPiece, chessboard.getPiece(7, 0))) {
+                    capturingPiece.setFlaggedAsHavingAlreadyMoved(localGameState.isWhiteQueensideRookFlaggedAsHavingAlreadyMoved());
+                }
+            } else{
+                if(Objects.equals(capturingPiece, chessboard.getPiece(0, 7))) {
+                    capturingPiece.setFlaggedAsHavingAlreadyMoved(localGameState.isBlackKingsideRookFlaggedAsHavingAlreadyMoved());
+                } else if(Objects.equals(capturingPiece, chessboard.getPiece(0, 0))) {
+                    capturingPiece.setFlaggedAsHavingAlreadyMoved(localGameState.isBlackQueensideRookFlaggedAsHavingAlreadyMoved());
+                }
+            }
+        }
+        log.debug("The 'to' position {} should be empty now,", getTo());
         if (getCapturedPiece() != null) {
             chessboard.setPiece(getCapturedPiece(), getTo());
-            log.debug("Just set captured piece {} back on {}.", localGameState.getPieceCapturedLast(), getTo());
+            log.debug("Just set captured capturingPiece {} back to {}.", getCapturedPiece(), getTo());
+            chessboard.setCapturedPiece(null);
         } else {
             chessboard.setEmpty(getTo());
             log.debug("Just set {} to empty.", getTo());
         }
-        log.debug("Piece {} is now back on {}.", piece, getFrom());
+        log.error("Chessboard after undoing {}: {}", this, chessboard);
     }
 }

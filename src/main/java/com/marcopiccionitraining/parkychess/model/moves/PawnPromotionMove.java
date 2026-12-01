@@ -35,7 +35,7 @@ public class PawnPromotionMove extends Move {
         pawnToPromote = chessboard.getPiece(getFrom());
         if (!chessboard.isEmpty(getTo())) {
             capturedPiece = chessboard.getPiece(getTo());
-            chessboard.setLastCapturedPiece(capturedPiece);
+            chessboard.setCapturedPiece(capturedPiece);
             log.info("I have just saved the captured piece {}.", capturedPiece);
         }
         promotionPiece.setFlaggedAsHavingAlreadyMoved(true);
@@ -52,7 +52,7 @@ public class PawnPromotionMove extends Move {
             chessboard.setPiece(pawnToPromote, getFrom());
             log.info("I have put back the promoting pawn on {}", getFrom());
             if (capturedPiece != null) {
-                chessboard.setPiece(localGameState.getPieceCapturedLast(), getTo());
+                chessboard.setPiece(localGameState.getCapturedPiece(), getTo());
                 log.info("Previously captured pawn {} put on {}", capturedPiece, getTo());
             } else {
                 chessboard.setEmpty(getTo());

@@ -15,8 +15,8 @@ import java.util.List;
  * 3. Maps a pawn's skipped position to the possible (1 or 2) friendly ghost pawn(s) positions
  * located at the left and right (if within the board) of the attacking pawn.
  */
-public record PseudoLegalPiecesPositionsInitializer() {
-
+public record PiecesReachableSquares() {
+//TODO: I could add (pseudolegal) moves to positions, so that only legal moves have to be computed lazily.
     /**
      * Knight's reachable (inside the board) positions from any 64 position on the chessboard.
      * key: knight's current position.
@@ -55,8 +55,8 @@ public record PseudoLegalPiecesPositionsInitializer() {
     /**
      * Attacking black pawn's reachable (inside the board) capture positions from any reachable
      * position on the chessboard between rows 1 and 7. For en passant captures
-     * @see PseudoLegalPiecesPositionsInitializer#attackingBlackPawnsPositionsAssociatedToWhiteSkippedPositions
-     * @see PseudoLegalPiecesPositionsInitializer#attackingWhitePawnsPositionsAssociatedToBlackSkippedPositions
+     * @see PiecesReachableSquares#attackingBlackPawnsPositionsAssociatedToWhiteSkippedPositions
+     * @see PiecesReachableSquares#attackingWhitePawnsPositionsAssociatedToBlackSkippedPositions
      * key: attacking black pawn's current position.
      * value: 1 or 2 reachable (inside the board) diagonal capture positions.
      */
@@ -65,8 +65,8 @@ public record PseudoLegalPiecesPositionsInitializer() {
     /**
      * Attacking white pawn's reachable (inside the board) capture positions from any reachable
      * position on the chessboard between rows 0 and 6. For en passant captures
-     * @see PseudoLegalPiecesPositionsInitializer#attackingBlackPawnsPositionsAssociatedToWhiteSkippedPositions
-     * @see PseudoLegalPiecesPositionsInitializer#attackingWhitePawnsPositionsAssociatedToBlackSkippedPositions
+     * @see PiecesReachableSquares#attackingBlackPawnsPositionsAssociatedToWhiteSkippedPositions
+     * @see PiecesReachableSquares#attackingWhitePawnsPositionsAssociatedToBlackSkippedPositions
      * key: attacking white pawn's current position.
      * value: 1 or 2 reachable (inside the board) diagonal capture positions.
      */

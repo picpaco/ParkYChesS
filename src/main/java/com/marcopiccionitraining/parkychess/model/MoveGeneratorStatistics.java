@@ -1,6 +1,7 @@
 package com.marcopiccionitraining.parkychess.model;
 
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.Setter;
 
 import java.util.Collection;
@@ -11,8 +12,20 @@ public class MoveGeneratorStatistics {
     @Getter @Setter
     private long numberOfLeaves;
   //  private final HashMap<PlayerColor, HashMap<String, Long>> movesMap;
-    private final HashMap<String, Long> blackMovesMap;
-    private final HashMap<String, Long> whiteMovesMap;
+    /**
+     * key: depth.
+     * values: number of positions associated to each legal black move.
+     */
+    private final HashMap<Integer, HashMap<String, Long>>  blackMovesPerDepth = new HashMap<>();
+   // private final HashMap<String, Long> blackMovesMap;
+    /**
+     * key: depth.
+     * value: map key: a legal white move
+     *            value: the number of positions associated to key.
+     */
+  //  private final HashMap<Integer, HashMap<String, Long>>  whiteMovesPerDepth = new HashMap<>();
+    private final HashMap<String, Long> movesMap;
+
     private final HashMap<Integer, Long> numberOfCapturesPerDepth;
     @Getter @Setter
     private long numberOfCaptures;
@@ -35,8 +48,9 @@ public class MoveGeneratorStatistics {
 
     public MoveGeneratorStatistics(){
         numberOfCapturesPerDepth = new HashMap<>();
-        blackMovesMap = new HashMap<>();
-        whiteMovesMap = new HashMap<>();
+   //     blackMovesMap = new HashMap<>();
+   //     whiteMovesMap = new HashMap<>();
+        movesMap = new HashMap<>();
   //    HashMap<String, Long> whiteMovesMap = new HashMap<>();
     //    movesMap.put(PlayerColor.WHITE, whiteMovesMap);
     //    HashMap<String, Long> blackMovesMap = new HashMap<>();
@@ -58,32 +72,48 @@ public class MoveGeneratorStatistics {
   //      return movesMap;
   //  }
 
-    public void addMoveNodes(PlayerColor mapColor, String key, Long numNodes){
-        if (mapColor.equals(PlayerColor.BLACK)) {
-            if (blackMovesMap.containsKey(key)) {
-                Long currentValue = blackMovesMap.get(key);
-                currentValue = currentValue + numNodes;
-                blackMovesMap.put(key, currentValue);
-            } else {
-                blackMovesMap.put(key, numNodes);
+    public void addMoveNodes(@NonNull String keyMove, @NonNull Long numNodes){
+        if (movesMap.containsKey(keyMove)){
+            long currentValue = movesMap.get(keyMove);
+            currentValue = currentValue + numNodes;
+            movesMap.put(keyMove, currentValue);
+        } else {
+            movesMap.put(keyMove, numNodes);
+        }
+    }
+        /*
+        public void addMoveNodes(@NonNull PlayerColor mapColor,
+                             @NonNull String keyMove, @NonNull Long numNodes){
+           if (mapColor.equals(PlayerColor.BLACK)) {
+            if (blackMovesMap.containsKey(keyMove)) {
+            long currentValue = blackMovesMap.get(keyMove);
+            currentValue = currentValue + numNodes;
+            blackMovesMap.put(keyMove, currentValue);
+        } else {
+                blackMovesMap.put(keyMove, numNodes);
             }
         }  else {
-            if (whiteMovesMap.containsKey(key)) {
-                Long currentValue = whiteMovesMap.get(key);
+            if (whiteMovesMap.containsKey(keyMove)) {
+                long currentValue = whiteMovesMap.get(keyMove);
                 currentValue = currentValue + numNodes;
-                whiteMovesMap.put(key, currentValue);
+                whiteMovesMap.put(keyMove, currentValue);
             }  else {
-                whiteMovesMap.put(key, numNodes);
+                whiteMovesMap.put(keyMove, numNodes);
             }
         }
     }
-
+      */
+/*
     public String getMovesMapAsString(PlayerColor mapColor){
         if (PlayerColor.BLACK.equals(mapColor)) {
             return blackMovesMap.toString();
         } else{
             return whiteMovesMap.toString();
         }
+    }
+*/
+    public String getMovesMapAsString(){
+        return movesMap.toString();
     }
 
     public void incrementNumberOfEnPassantCaptures(){
@@ -107,11 +137,7 @@ public class MoveGeneratorStatistics {
     }
 
     public Collection<Long> getMapValues(PlayerColor color) {
-        if (color.equals(PlayerColor.WHITE)) {
-            return whiteMovesMap.values();
-        } else {
-            return blackMovesMap.values();
-        }
+        return movesMap.values();
     }
 
     @Override
@@ -120,8 +146,7 @@ public class MoveGeneratorStatistics {
                 "\nnumberOfLeafNodes="  + numberOfLeaves +
             //    "\nBlack moves map: " + getMapValues(PlayerColor.BLACK).toString() +
             //    "\nWhite moves map: " + getMapValues(PlayerColor.WHITE).toString() +
-                "\nblackMovesMap=" + blackMovesMap +
-                "\nwhiteMovesMap=" + whiteMovesMap +
+                "\nmovesMap=" + movesMap +
                 "\nnumberOfCaptures=" + numberOfCaptures +
                 ", numberOfEnPassantCaptures=" + numberOfEnPassantCaptures +
                 ",\nnumberOfChecks=" + numberOfChecks +
@@ -160,6 +185,11 @@ public class MoveGeneratorStatistics {
     public void resetNumberOfCapturesAtDepth(int currentDepth) {
         numberOfCapturesPerDepth.put(currentDepth, 0L);
     }
+
+    public void resetNumberOfLeavesAtDepth(int currentDepth) {
+        movesMap.clear();
+    }
+
 
     public void decrementNumberOfChecks() {
         numberOfChecks--;

@@ -273,11 +273,11 @@ public class PawnTests {
 
     @Test
     void testOnlyOnePawnEnPassantCapturePositionAssociatedWithBlackPawnSkippedPosition(){
-        assertEquals(1, PseudoLegalPiecesPositionsInitializer.getAttackingPawnsAssociatedWithSkippedPositions(
+        assertEquals(1, PiecesReachableSquares.getAttackingPawnsAssociatedWithSkippedPositions(
                 new Position(2, 0), PlayerColor.BLACK).size());
         List<Position> positionsList = new ArrayList<>();
         positionsList.add(new Position(3, 1));
-        List<Position> preComputedPositionsList = PseudoLegalPiecesPositionsInitializer.getAttackingPawnsAssociatedWithSkippedPositions(
+        List<Position> preComputedPositionsList = PiecesReachableSquares.getAttackingPawnsAssociatedWithSkippedPositions(
                 new Position(2, 0), PlayerColor.BLACK);
         assertTrue(preComputedPositionsList.contains(positionsList.get(0)) &&
                         positionsList.contains(preComputedPositionsList.get(0)),
@@ -287,12 +287,12 @@ public class PawnTests {
 
     @Test
     void testTwoPawnEnPassantCapturePositionsAssociatedWithBlackPawnSkippedPosition(){
-        assertEquals(2, PseudoLegalPiecesPositionsInitializer.getAttackingPawnsAssociatedWithSkippedPositions(
+        assertEquals(2, PiecesReachableSquares.getAttackingPawnsAssociatedWithSkippedPositions(
                 new Position(2, 6), PlayerColor.BLACK).size());
         List<Position> positionsList = new ArrayList<>();
         positionsList.add(new Position(3, 5));
         positionsList.add(new Position(3, 7));
-        List<Position> preComputedPositionsList = PseudoLegalPiecesPositionsInitializer.getAttackingPawnsAssociatedWithSkippedPositions(
+        List<Position> preComputedPositionsList = PiecesReachableSquares.getAttackingPawnsAssociatedWithSkippedPositions(
                 new Position(2, 6), PlayerColor.BLACK);
         assertTrue(preComputedPositionsList.containsAll(positionsList) &&
                         positionsList.containsAll(preComputedPositionsList),
@@ -302,11 +302,11 @@ public class PawnTests {
 
     @Test
     void testOnlyOnePawnEnPassantCapturePositionAssociatedWithWhitePawnSkippedPosition(){
-        assertEquals(1, PseudoLegalPiecesPositionsInitializer.getAttackingPawnsAssociatedWithSkippedPositions(
+        assertEquals(1, PiecesReachableSquares.getAttackingPawnsAssociatedWithSkippedPositions(
                 new Position(5, 7), PlayerColor.WHITE).size());
         List<Position> positionsList = new ArrayList<>();
         positionsList.add(new Position(4, 6));
-        List<Position> preComputedPositionsList = PseudoLegalPiecesPositionsInitializer.getAttackingPawnsAssociatedWithSkippedPositions(
+        List<Position> preComputedPositionsList = PiecesReachableSquares.getAttackingPawnsAssociatedWithSkippedPositions(
                 new Position(5, 7), PlayerColor.WHITE);
         assertTrue(preComputedPositionsList.contains(positionsList.get(0)) &&
                         positionsList.contains(preComputedPositionsList.get(0)),
@@ -316,12 +316,12 @@ public class PawnTests {
 
     @Test
     void testTwoPawnEnPassantCapturePositionsAssociatedWithWhitePawnSkippedPosition(){
-        assertEquals(2, PseudoLegalPiecesPositionsInitializer.getAttackingPawnsAssociatedWithSkippedPositions(
+        assertEquals(2, PiecesReachableSquares.getAttackingPawnsAssociatedWithSkippedPositions(
                 new Position(5, 6), PlayerColor.WHITE).size());
         List<Position> positionsList = new ArrayList<>();
         positionsList.add(new Position(4, 5));
         positionsList.add(new Position(4, 7));
-        List<Position> preComputedPositionsList = PseudoLegalPiecesPositionsInitializer.getAttackingPawnsAssociatedWithSkippedPositions(
+        List<Position> preComputedPositionsList = PiecesReachableSquares.getAttackingPawnsAssociatedWithSkippedPositions(
                 new Position(5, 6), PlayerColor.WHITE);
         assertTrue(preComputedPositionsList.containsAll(positionsList) &&
                         positionsList.containsAll(preComputedPositionsList),

@@ -69,7 +69,7 @@ public class StageListener implements ApplicationListener<ParkychessApplication.
             this.fxmlUI = fxmlUIResource;
             this.applicationContext = applicationContext;
             objectFactory = applicationContext.getBean(ObjectFactory.class);
-            chessboard = new Board(PlayerColor.WHITE);
+         //   chessboard = new Board(PlayerColor.WHITE);
             gameState = new ChessGame(FEN_INITIAL_POSITION);
         }
     }

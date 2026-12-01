@@ -20,7 +20,7 @@ public class BulkPerftTests {
 
     @Test
     void bulkPerft_id_0010_NumberOfPositionsSimplestPlayablePositionDepth0() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         assertThrowsExactly(AssertionError.class, () -> ptu.bulkPerft(0),
                 "Passing depth 0 should cause an AssertionError.");
@@ -28,7 +28,7 @@ public class BulkPerftTests {
 
     @Test
     void bulkPerf_id_0020_tNumberOfPositionsSimplestPlayablePositionDepth1() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.bulkPerft(1);
         assertEquals(4L, result, "There are 4 possible positions at depth 1");
@@ -36,7 +36,7 @@ public class BulkPerftTests {
 
     @Test
     void bulkPerft_id_0030_NumberOfPositionsSimplestPlayablePositionDepth2() {
-        gameState = new ChessGame (FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame (FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.bulkPerft(2);
         assertEquals(12L, result, "There are 12 possible positions at depth 2");
@@ -741,7 +741,7 @@ e8g8: 102 e8g8=102 OK
     }
     @Test
     void bulkPerft_id_091_whiteKingShoulBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth3() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.bulkPerft(3);
         assertEquals(69, result, "There should be 69 legal moves (leaf nodes).");
@@ -774,7 +774,7 @@ e8g8: 102 e8g8=102 OK
 
     @Test
     void bulkPerft_id_094_whiteKingShouldBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth7() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.bulkPerft(7);
         assertEquals(116242, result, "There should be 116242 legal moves (leaf nodes).");
@@ -792,7 +792,7 @@ e8g8: 102 e8g8=102 OK
     @Test
     void bulkPerft_id_094ter_whiteKingShouldBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth6() {
         assertThrows(RuntimeException.class, () -> {
-            gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+            gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
             ptu = new PerftUtils(gameState);
             long result = ptu.bulkPerft(6);
             assertEquals(15997, result, "There should be 15997 legal moves (leaf nodes).");
@@ -804,7 +804,7 @@ e8g8: 102 e8g8=102 OK
 
     @Test
     void bulkPerft_id_094bis_whiteKingShouldBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth5() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.bulkPerft(5);
         assertEquals(2816, result, "There should be 2816 legal moves (leaf nodes).");
@@ -849,7 +849,7 @@ void bulkPerft_id_099bis_King_cannot_capture_enemy_King_Depth6() {
 
     @Test
     void bulkPerft_id_095_whiteKingShoulNotBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth9() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.bulkPerft(9);
         assertEquals(5_424_200L, result, "There should be 5_424_200L legal moves (leaf nodes).");
@@ -859,7 +859,7 @@ void bulkPerft_id_099bis_King_cannot_capture_enemy_King_Depth6() {
 
     @Test
     void bulkPerft_id_095Bis_whiteKingShoulNotBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth7() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.bulkPerft(7);
         assertEquals(116_242, result, "The number of legal moves should be consistent with what we expected.");
@@ -869,7 +869,7 @@ void bulkPerft_id_099bis_King_cannot_capture_enemy_King_Depth6() {
     //goes in OutOfMemoryError
     //@Test
     void bulkPerft_id_096_whiteKingShoulBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth11() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.bulkPerft(11);
         assertEquals(258_215_746L, result, "There should be 258_215_746L legal moves (leaf nodes).");

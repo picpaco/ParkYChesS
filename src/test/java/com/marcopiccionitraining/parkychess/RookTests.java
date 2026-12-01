@@ -13,7 +13,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 
 import static com.marcopiccionitraining.parkychess.model.FENPositions.*;
@@ -67,12 +66,25 @@ class RookTests {
 
 	@Test
 	void blackRookHasNotMovedAfterThreeMovesWithUndoDepth_3(){
+		//White ks_rook, which does not exist, appear to have moved nonetheless.
 		ChessGame gameState = new ChessGame(FEN_BLACK_ROOK_H8_HAS_NOT_MOVED_FOR_GOOD);
 		ptu = new PerftUtils(gameState);
 		Rook blackRook = (Rook) gameState.getChessboard().getPiece (0,7);
 		assertFalse(blackRook.isFlaggedAsHavingAlreadyMoved(),"Initially, the rook should not be flagged as having already moved.");
 		long result = ptu.perft(3, 3, stats);
 		assertEquals(1197, result, "There should be 1197 legal moves (leaf nodes).");
+		assertFalse(blackRook.isFlaggedAsHavingAlreadyMoved(),"After all the moves have been undone, " +
+				"the rook should not be flagged as having already moved.");
+	}
+
+	@Test
+	void blackRookHasNotMovedAfterTwoMovesWithUndoDepth_2(){
+		ChessGame gameState = new ChessGame(FEN_BLACK_ROOK_H8_HAS_NOT_MOVED_FOR_GOOD);
+		ptu = new PerftUtils(gameState);
+		Rook blackRook = (Rook) gameState.getChessboard().getPiece (0,7);
+		assertFalse(blackRook.isFlaggedAsHavingAlreadyMoved(),"Initially, the rook should not be flagged as having already moved.");
+		long result = ptu.perft(2, 2, stats);
+		assertEquals(66, result, "There should be 66 legal moves (leaf nodes).");
 		assertFalse(blackRook.isFlaggedAsHavingAlreadyMoved(),"After all the move have been undone, " +
 				"the rook should not be flagged as having already moved.");
 	}
@@ -222,7 +234,7 @@ class RookTests {
 	void rookA1PseudoLegalMoves() {
 		List<Position> allPseudoLegalRookPositions = getPositions();
 		List<List<Position>> computedPseudoLegalRookTrajectories =
-				PseudoLegalPiecesPositionsInitializer.getRookPseudoLegalPositions(new Position(7,0));
+				PiecesReachableSquares.getRookPseudoLegalPositions(new Position(7,0));
 		List<Position> allComputedPseudoLegalRookPositions = new ArrayList<>();
 		for (List<Position> rookTrajectory : computedPseudoLegalRookTrajectories) {
             allComputedPseudoLegalRookPositions.addAll(rookTrajectory);

@@ -20,7 +20,7 @@ public class Knight extends Piece {
     public List<Move> getPseudoLegalMoves(@NonNull Position from, @NonNull Board chessboard) {
         List<Move> moves = new ArrayList<>();
         List<Position> possiblePseudoLegalPositions =
-                PseudoLegalPiecesPositionsInitializer.getKnightPseudoLegalPositions(from);
+                PiecesReachableSquares.getKnightPseudoLegalPositions(from);
         for (Position to : possiblePseudoLegalPositions) {
             if (chessboard.isEmpty(to)) {
                 moves.add(new StandardMove(from, to));

@@ -21,13 +21,17 @@ public class Bishop extends SliderPiece {
     public List<Move> getPseudoLegalMoves(@NotNull Position from, @NotNull Board chessboard){
         List<Move> bishopPseudoLegalMoves = new ArrayList<>();
         List<List<Position>> allBishopDiagonals =
-                PseudoLegalPiecesPositionsInitializer.getBishopPseudoLegalPositions(from);
-        for (List<Position> positionsAlongOneDiagonal : allBishopDiagonals) {
-            List<Move> pseudoLegalMovesInOneDirection = getPseudoLegalMovesInDirection(positionsAlongOneDiagonal,
-                    from, chessboard);
-            bishopPseudoLegalMoves.addAll(pseudoLegalMovesInOneDirection);
+                PiecesReachableSquares.getBishopPseudoLegalPositions(from);
+        List<Move> pseudoLegalMovesInOneDirection;
+        for (List<Position> positionsAlongOneDirection : allBishopDiagonals) {
+            pseudoLegalMovesInOneDirection = getPseudoLegalMovesInDirection
+                    (positionsAlongOneDirection, from, chessboard);
+            if (!(pseudoLegalMovesInOneDirection.isEmpty())) {
+                bishopPseudoLegalMoves.addAll(pseudoLegalMovesInOneDirection);
+                log.error("Partial list of bishop pseudolegal moves: {}", bishopPseudoLegalMoves);
+            }
         }
-        log.debug("Pseudolegal moves for {} bishop {}: {}", getColor(), from, bishopPseudoLegalMoves);
+        log.error("All pseudolegal moves for {} {}: {}", getColor(), this, bishopPseudoLegalMoves);
         return bishopPseudoLegalMoves;
     }
 

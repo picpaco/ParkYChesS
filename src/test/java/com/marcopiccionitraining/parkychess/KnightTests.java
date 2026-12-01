@@ -13,7 +13,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 
 import static com.marcopiccionitraining.parkychess.model.FENPositions.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -41,8 +40,8 @@ public class KnightTests {
         ArrayList<Position> destinations = new ArrayList<>();
         destinations.add(new Position(1, 2)  );
         destinations.add(new Position(2, 1)  );
-        assertTrue(PseudoLegalPiecesPositionsInitializer.getKnightPseudoLegalPositions(new Position(0,0)).containsAll(destinations) &&
-                destinations.containsAll(PseudoLegalPiecesPositionsInitializer.getKnightPseudoLegalPositions(new Position(0,0))),
+        assertTrue(PiecesReachableSquares.getKnightPseudoLegalPositions(new Position(0,0)).containsAll(destinations) &&
+                destinations.containsAll(PiecesReachableSquares.getKnightPseudoLegalPositions(new Position(0,0))),
                 "The content of the potential destinations lists should be the same.");
     }
     @Test

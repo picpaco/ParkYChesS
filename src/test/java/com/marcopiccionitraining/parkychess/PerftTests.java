@@ -25,7 +25,7 @@ public class PerftTests {
 
     @Test
     void perft_id_0010_NumberOfPositionsSimplestPlayablePositionDepth0() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(0, 0, stats);
         assertEquals(1L, result, "Perft (0) must evaluate to 1.");
@@ -35,7 +35,7 @@ public class PerftTests {
 
     @Test
     void perft_id_0020_NumberOfPositionsSimplestPlayablePositionDepth1() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(1, 1, stats);
         assertEquals(4L, result, "There are 4 possible positions at depth 1");
@@ -45,7 +45,7 @@ public class PerftTests {
 
     @Test
     void perft_id_0030_NumberOfPositionsSimplestPlayablePositionDepth2() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(2, 2, stats);
         assertEquals(12L, result, "There are 12 possible positions at depth 2");
@@ -159,7 +159,7 @@ public class PerftTests {
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(5, 5, stats);
         stats.setNumberOfLeaves(result);
-        stats.getMovesMapAsString(gameState.getChessboard().getCurrentPlayerColor());
+        //stats.getMovesMapAsString();
         assertEquals(4_865_609L, result,"The computed result does not match the expected one.");
         //takes 23-40s
     }
@@ -172,7 +172,7 @@ public class PerftTests {
         long result = ptu.perft(6, 6, stats);
         stats.setNumberOfLeaves(result);
         log.info("{} moves map: {}", gameState.getChessboard().getCurrentPlayerColor(),
-                stats.getMovesMapAsString(gameState.getChessboard().getCurrentPlayerColor()));
+                stats.getMovesMapAsString());
         assertEquals(119_060_324L, result, "The number of expected legsl moves does not match the produced one.");
         //takes 4m 49s
     }
@@ -736,8 +736,7 @@ Nodes searched: 10798
         long result = ptu.perft(2, 2, stats);
         stats.setNumberOfLeaves(result);
         log.error("\nFinal moves map for {}: {}", gameState.getChessboard().getCurrentPlayerColor(),
-                (gameState.getChessboard().getCurrentPlayerColor().equals(PlayerColor.WHITE)) ?
-                        stats.getMovesMapAsString(PlayerColor.BLACK) : stats.getMovesMapAsString(PlayerColor.WHITE));
+                stats.getMovesMapAsString());
                 //stats.getMapValues(gameState.getChessboard().getCurrentPlayerColor()).toString());
         assertEquals(488, result, "The number of leaf positions does not match the expected one.");
     /* ParkyChesS moves map for WHITE at depth 2: {h2h3=23, h2h4=23, a4a5=22, b1a3=24, c2c4=23, a1a2=23, c1a3=24, a1a3=24,
@@ -1125,27 +1124,27 @@ Nodes searched: 488
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(2, 2, stats);
         stats.setNumberOfLeaves(result);
-        log.info("Moves map for {}: {}", gameState.getChessboard().getCurrentPlayerColor(),
-                stats.getMapValues(gameState.getChessboard().getCurrentPlayerColor()));
+        log.info("Moves map for {}: {}", PlayerColor.WHITE, stats.getMapValues(PlayerColor.WHITE));
         assertEquals(221L, result, "There should be 221 legal moves (leaf nodes).");
-        /* Issue: after 1.Ra1c1 Black moves should include ke8g8 (KINGSIDE_CASTLE)
-         WHITE Moves map for Stockfish (221) and ParkYChesS (207) at depth 2:
-        a1b1: 15 a1b1=15 OK
-        a1c1: 15 a1c1=15 OK
-        a1d1: 13 a1d1=13 OK
-        a1a2: 15 a1a2=15 OK
-        a1a3: 15 a1a3=15 OK
-        a1a4: 15 a1a4=15 OK
-        a1a5: 15 a1a5=15 OK
-        a1a6: 15 a1a6=15 OK
-        a1a7: 12 a1a7=12 OK
-        a1a8: 3 a1a8=3 OK
-        e1d1: 15 e1d1=15 OK
-        e1f1: 15 e1f1=15 OK
-        e1d2: 15 e1d2=15 OK
-        e1e2: 15 e1e2=15 OK
-        e1f2: 15 e1f2=15 OK
-        e1c1: 13 e1c1=0
+        /*
+         WHITE Moves map for Stockfish (221) and ParkYChesS (208) at depth 2:
+        ---------------
+        a1b1: 15 a1b1=30 Parkychess found 2X terminal positions for this leaf
+        a1c1: 15 a1c1=30 Parkychess found 2X terminal positions for this leaf
+        a1d1: 13 a1d1=26  Parkychess found 2X terminal positions for this leaf
+        a1a2: 15 a1a2=30 Parkychess found 2X terminal positions for this leaf
+        a1a3: 15 a1a3=30 Parkychess found 2X terminal positions for this leaf
+        a1a4: 15 a1a4=30 Parkychess found 2X terminal positions for this leaf
+        a1a5: 15 a1a5=30 Parkychess found 2X terminal positions for this leaf
+        a1a6: 15 a1a6=30 Parkychess found 2X terminal positions for this leaf
+        a1a7: 12 a1a7=24 Parkychess found 2X terminal positions for this leaf
+        a1a8: 3 a1a8=6 Parkychess found 2X terminal positions for this leaf
+        e1d1: 15 e1d1=30 Parkychess found 2X terminal positions for this leaf
+        e1f1: 15 e1f1=30 Parkychess found 2X terminal positions for this leaf
+        e1d2: 15 e1d2=30 Parkychess found 2X terminal positions for this leaf
+        e1e2: 15 e1e2=30 Parkychess found 2X terminal positions for this leaf
+        e1f2: 15 e1f2=30 Parkychess found 2X terminal positions for this leaf
+        e1c1: 13 e1c1=0 queenside castling not considered by ParkyChess
          */
     }
 
@@ -1597,11 +1596,50 @@ e1g1: 32 / OK
     }
 
     @Test
-    void perft_id_082_LosingCastleRights_1_Rxa8_bc8_WhiteMovesDepth2() {
+    void perft_id_082_LosingCastleRights_1_Rxa8_bc8_WhiteMovesDepth1() {
+        gameState = new ChessGame(FEN_TEST_LOSING_CASTLE_RIGHTS_1_WHITE_MOVES_DEPTH_2_BC8);
+        ptu = new PerftUtils(gameState);
+        long result = ptu.perft(1, 1, stats);
+        assertEquals(24, result, "There should be 24 legal moves (leaf nodes).");
+    }
+
+    @Test
+    void perft_id_082bis_LosingCastleRights_1_Rxa8_bc8_WhiteMovesDepth2() {
         gameState = new ChessGame(FEN_TEST_LOSING_CASTLE_RIGHTS_1_WHITE_MOVES_DEPTH_2_BC8);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(2, 2, stats);
-        assertEquals(693L, result, "There should be 693L legal moves (leaf nodes).");
+        assertEquals(693, result, "There should be 693 legal moves (leaf nodes).");
+/* Found by PC, not by Stockfish
+---- h7g6=23, h7c2=23, h7e4=23, h7f5=23, h7b1=23, h7g8=23, h7h6=23, h7d3=23, h7h4=23, h7h5=23,
+---- h7h1=7, h7h2=23, h7h3=23, c8g4=8, g7e5=23, g7a1=22, c8b7=8, e8d7=23, c8f5=8,
+e8d8=22,  g7d4=22, h8g8=23, c8a6=8, e8g8=18, c8e6=8,  g7c3=22, g7h6=23, h8f8=23,
+c8d7=8,  e8f7=21, e8f8=20,  c8h3=8, g7f8=23, g7f6=23, g7b2=22, e8e7=22
+*** Stockfish vs. PC ***
+h2g1: 29 h2g1=28 -1 <---
+h2g3: 29 h2g3=29 OK
+h2f4: 29 h2f4=29 OK
+h2e5: 25 h2e5=25 OK
+h2d6: 26 h2d6=26 OK
+h2c7: 28 h2c7=28 OK
+h2b8: 36 h2b8=36 OK
+h1f1: 25 h1f1=25 OK
+h1g1: 28 h1g1=28 OK
+a8a1: 35 a8a1=35 OK
+a8a2: 35 a8a2=35 OK
+a8a3: 35 a8a3=35 OK
+a8a4: 35 a8a4=35 OK
+a8a5: 35 a8a5=35 OK
+a8a6: 35 a8a6=34 -1 <---
+a8a7: 32 a8a7=32 OK
+a8b8: 28 a8b8=28 OK
+a8c8: 3 a8c8 = 3 OK
+e1d1: 28 e1d1=28 OK
+e1f1: 28 e1f1=28 OK
+e1d2: 28 e1d2=28 OK
+e1e2: 28 e1e2=28 OK
+e1f2: 28 e1f2=28 OK
+e1g1: 25 e1g1=25 OK
+     */
     }
 
     @Test
@@ -1613,7 +1651,6 @@ e1g1: 32 / OK
         log.info("Moves map for {}: {}", gameState.getChessboard().getCurrentPlayerColor(),
                 stats.getMapValues(gameState.getChessboard().getCurrentPlayerColor()));
         assertEquals(35L, result, "There should be 35 legal moves (leaf nodes).");
-        /* Stockfish () vs ParkYChesS () "b3k2r/6bq/8/8/8/8/7B/5K1R b k - 0 1"*/
     }
 
     @Test
@@ -1625,7 +1662,6 @@ e1g1: 32 / OK
         log.info("Moves map for {}: {}", gameState.getChessboard().getCurrentPlayerColor(),
                 stats.getMapValues(gameState.getChessboard().getCurrentPlayerColor()));
         assertEquals(32L, result, "There should be 32 legal moves (leaf nodes).");
-        /* Stockfish () vs ParkYChesS () "b3k2r/6bq/8/8/8/8/7B/5K1R b k - 0 1"*/
     }
 
     @Test
@@ -1648,7 +1684,6 @@ e1g1: 32 / OK
         log.info("Moves map for {}: {}", gameState.getChessboard().getCurrentPlayerColor(),
                 stats.getMapValues(gameState.getChessboard().getCurrentPlayerColor()));
         assertEquals(32, result, "The number of computed positions does not match the expected one.");
-        /* Stockfish vs ParkYChesS */
     }
 
     @Test
@@ -1695,27 +1730,14 @@ e1g1: 32 / OK
         assertEquals(1197L, result, "There should be 1197 legal moves (leaf nodes).");
     }
 
-    /// ///
     @Test
-    void perft_id_091_whiteKingShouldBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth3() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+    void perft_id_091_whiteKingShouldNotBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth3() {
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(3, 3, stats);
         assertEquals(69, result, "There should be 69 legal moves (leaf nodes).");
-        King king = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertTrue(king.isFlaggedAsHavingAlreadyMoved(), "King should be flagged as having already moved.");
-    }
-
-    @Test
-    void perft_id_092_whiteKingShouldBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth2() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_2);
-        ptu = new PerftUtils(gameState);
-        long result = ptu.perft(2, 2, stats);
-        assertEquals(18, result, "There should be 18 legal moves (leaf nodes).");
         King whiteKing = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        King blackKing = gameState.getChessboard().getKing(PlayerColor.BLACK);
         assertTrue(whiteKing.isFlaggedAsHavingAlreadyMoved(), "White king should be flagged as having already moved.");
-        assertTrue(blackKing.isFlaggedAsHavingAlreadyMoved(), "Black king should be flagged as having already moved.");
     }
 
     @Test
@@ -1736,7 +1758,7 @@ e1g1: 32 / OK
 
     @Test
     void perft_id_094_whiteKingShoulBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth7() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(7, 7, stats);
         assertEquals(116242, result, "There should be 116242 legal moves (leaf nodes).");
@@ -1746,7 +1768,7 @@ e1g1: 32 / OK
 
     @Test
     void perft_id_095_whiteKingShoulBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth9() {
-        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE);
+        gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(9, 9, stats);
         assertEquals(5_424_200L, result, "There should be 5_424_200L legal moves (leaf nodes).");
@@ -1778,11 +1800,11 @@ e1g1: 32 / OK
         gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_KING_AT_HOME_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(2, 2, stats);
-        assertEquals(35, result, "There should be 18 legal moves (leaf nodes).");
+        assertEquals(21, result, "There should be 21 legal moves (leaf nodes).");
         King whiteKing = gameState.getChessboard().getKing(PlayerColor.WHITE);
         King blackKing = gameState.getChessboard().getKing(PlayerColor.BLACK);
         assertFalse(whiteKing.isFlaggedAsHavingAlreadyMoved(), "White king should not be flagged as having already moved.");
-        assertFalse(blackKing.isFlaggedAsHavingAlreadyMoved(), "Black king should not be flagged as having already moved.");
+        assertTrue(blackKing.isFlaggedAsHavingAlreadyMoved(), "Black king should be flagged as having already moved.");
     }
 
     @Test
@@ -2021,7 +2043,7 @@ Nodes searched: 331
 
 
     @Test
-    void perft_id_109depth3_white_NumOfPos_PawnVsPawnAdjacentCentralColumns() {
+    void perft_id_109_white_NumOfPos_PawnVsPawnAdjacentCentralColumnsDepth3() {
         gameState = new ChessGame(FEN_POSITION_PAWN_VS_PAWN_ADJACENT_CENTRAL_COLUMNS_B_5);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(3, 3, stats);

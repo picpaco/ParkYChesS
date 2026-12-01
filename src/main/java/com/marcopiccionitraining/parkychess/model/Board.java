@@ -1,10 +1,7 @@
 package com.marcopiccionitraining.parkychess.model;
 
 import com.marcopiccionitraining.parkychess.model.moves.*;
-import com.marcopiccionitraining.parkychess.model.pieces.King;
-import com.marcopiccionitraining.parkychess.model.pieces.Pawn;
-import com.marcopiccionitraining.parkychess.model.pieces.Piece;
-import com.marcopiccionitraining.parkychess.model.pieces.PieceNames;
+import com.marcopiccionitraining.parkychess.model.pieces.*;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Setter;
@@ -41,11 +38,10 @@ public class Board {
     private final Piece[][] pieces = new Piece[CHESSBOARD_ROW_SIZE][CHESSBOARD_COLUMN_SIZE];
 
     /**
-     * Captured piece from last move, if any.
-     * TODO: assess: is it really needed?
+     * Captured piece from last move, null otherwise.
      */
     @Getter @Setter
-    private Piece lastCapturedPiece;
+    private Piece capturedPiece;
 
     /**
      * Was piece which moved last flagged appropriately?
@@ -165,8 +161,13 @@ public class Board {
      * Switch active player color to the opposite color.
      */
     public void switchCurrentPlayerColor() {
-        currentPlayerColor = (currentPlayerColor.equals(PlayerColor.WHITE) ? PlayerColor.BLACK : PlayerColor.WHITE);
-        log.error("Switched color from {} to {}", currentPlayerColor, PlayerColor.getOpponentColor(currentPlayerColor));
+        if (currentPlayerColor.equals(PlayerColor.WHITE)) {
+            currentPlayerColor = PlayerColor.BLACK;
+        } else {
+            currentPlayerColor = PlayerColor.WHITE;
+        }
+        log.error("Switched color from {} to {}", PlayerColor.getOpponentColor(currentPlayerColor),
+                currentPlayerColor);
     }
 
     /**
@@ -200,11 +201,11 @@ public class Board {
     }
 
     public void saveZobristEntry(Long zobristKey, Integer numberOfOccurences){
-        log.error("Position {} occurred {} times.", zobristKey, numberOfOccurences);
+        log.debug("Position {} occurred {} times.", zobristKey, numberOfOccurences);
         zobristChessboardStates.put(zobristKey, numberOfOccurences);
     //    log.error("Entry {} saved. Number of keys present: {}. Entries list: {}.", zobristKey,
       //          zobristChessboardStates.size(), zobristChessboardStates);
-        log.error("Entry {} saved. Number of keys present: {}.", zobristKey, zobristChessboardStates.size());
+        log.debug("Entry {} saved. Number of keys present: {}.", zobristKey, zobristChessboardStates.size());
     }
 
     public Integer deleteZobristEntry (@NonNull Long zobristKey){
@@ -227,9 +228,11 @@ public class Board {
      * @return null if there is no piece at position, the piece at position otherwise.
      */
     public Piece getPiece(@NonNull Position position) {
-        assert (position.isInsideBoard()) : "Position should be within chessboard bounds. Position:" + position;
+        if (position.isInsideBoard()) {
             return pieces[position.getRow()][position.getColumn()];
         }
+        throw new IllegalArgumentException("Position is ourside board.");
+    }
 
     /**
      * @param row: the row on the chessboard where the piece is supposed to be.
@@ -296,6 +299,8 @@ public class Board {
      * @return a list containing all the board positions with 'playerColor' pieces.
      */
     public List<Position> getPiecesPositionsForColor(PlayerColor playerColor) {
+        log.trace("Executing getPiecesPositionsForColor({})", playerColor);
+        log.debug("Chessboard snapshot: {}", this);
         List<Position> filteredPiecesPositions = new ArrayList<>();
         for (int row = 0; row < 8; row++) {
             for (int column = 0; column < 8; column++) {
@@ -308,6 +313,7 @@ public class Board {
                 }
             }
         }
+        log.error("{} pieces positions: {}", playerColor, filteredPiecesPositions);
         log.debug("{} pieces positions added for {}: {}", filteredPiecesPositions.size(),
                 playerColor, filteredPiecesPositions);
         assert filteredPiecesPositions.size() <= 16 : "There cannot be more than 16 pieces per color.";
@@ -341,13 +347,13 @@ public class Board {
      */
     public boolean isPlayerInCheck(PlayerColor currentPlayerColor) {
         checkerPieces.clear();
-        List<Position> enemyPiecesPositions = getPiecesPositionsForColor(PlayerColor.
-                getOpponentColor(currentPlayerColor));
-        log.debug("{} (enemy) pieces positions: {}", PlayerColor.getOpponentColor(currentPlayerColor), enemyPiecesPositions);
+        PlayerColor opponentColor = PlayerColor.getOpponentColor(currentPlayerColor);
+        List<Position> enemyPiecesPositions = getPiecesPositionsForColor(opponentColor);
+        log.debug("{} (enemy) pieces positions: {}", opponentColor, enemyPiecesPositions);
         for (Position pos : enemyPiecesPositions) {
             Piece enemyPiece = getPiece(pos);
-            if (enemyPiece.canCaptureOpponentKing(pos, this)){
-                log.debug("{} {} on {} can capture {} king.", PlayerColor.getOpponentColor(currentPlayerColor),
+            if (enemyPiece.canCaptureOpponentKing(pos, currentPlayerColor, this)){
+                log.debug("{} {} on {} can capture {} king.", opponentColor,
                         enemyPiece.getName(), pos, currentPlayerColor);
                 checkerPieces.add(enemyPiece);
                 log.debug("{}'s king is in check. Checker: {}", currentPlayerColor, checkerPieces);
@@ -446,7 +452,7 @@ public class Board {
             return false;
         }
         log.debug("Analyzing {}'s possible attacking positions...", playerColor);
-        List<Position> attackingPawnsFromPositions = PseudoLegalPiecesPositionsInitializer.
+        List<Position> attackingPawnsFromPositions = PiecesReachableSquares.
                 getAttackingPawnsAssociatedWithSkippedPositions(skippedPosition,
                         PlayerColor.getOpponentColor(playerColor));
         log.debug("Positions from which {}'s attacking piece could capture: {}", playerColor,
@@ -470,7 +476,7 @@ public class Board {
                     continue;
                 }
                 log.debug("Considering possible targets for attacking pawn {}.", attackingPawn);
-                List<Position> pawnCaptureToPositions = PseudoLegalPiecesPositionsInitializer.
+                List<Position> pawnCaptureToPositions = PiecesReachableSquares.
                         getPawnCapturePseudoLegalPositions(attackingPawnfromPosition, playerColor);
                 for (Position pawnCaptureToPosition : pawnCaptureToPositions) {
                     if (!(pawnCaptureToPosition.equals(skippedPosition))) {
@@ -532,28 +538,42 @@ public class Board {
     public Position getKingPosition(PlayerColor playerColor) {
         if (playerColor.equals(PlayerColor.WHITE)){
             assert !(isEmpty(whiteKingPosition)) : "White king position " + whiteKingPosition +
-                    " should not be empty.";;
-            assert getPiece(whiteKingPosition).getName().equals(PieceNames.KING) :
-                    "There must be a king on " + whiteKingPosition;
-            assert getPiece(whiteKingPosition).getColor().equals(PlayerColor.WHITE) :
-            "There must be a white king on " + whiteKingPosition;
+                    " should not be empty: maybe it was not updated correctly?";
+            assert (getPiece(whiteKingPosition)).getName().equals(PieceNames.KING) :
+                    "There should be a king on " + whiteKingPosition;
+            assert (getPiece(whiteKingPosition)).getColor().equals(PlayerColor.WHITE) :
+            "There should be a white king on " + whiteKingPosition;
             return whiteKingPosition;
         } else {
             assert !(isEmpty(blackKingPosition)) : "Black king position " + blackKingPosition +
-                    " should not be empty.";
-            assert getPiece(blackKingPosition).getName().equals(PieceNames.KING) :
+                    " should not be empty: maybe it was not updated correctly?";
+            assert (getPiece(blackKingPosition).getName()).equals(PieceNames.KING) :
                     "There should be a king on " + blackKingPosition;
-            assert getPiece(blackKingPosition).getColor().equals(PlayerColor.BLACK) :
+            assert (getPiece(blackKingPosition).getColor()).equals(PlayerColor.BLACK) :
                     "There should be a black king on " + blackKingPosition;
             return blackKingPosition;
         }
     }
 
     public King getKing(PlayerColor playerColor) {
-        Position kingPosition = getKingPosition(playerColor);
-        return (King) getPiece(kingPosition);
+        King king = (King)(getPiece(getKingPosition(playerColor)));
+        log.error("{} king: {}{}", playerColor, king, getKingPosition(playerColor));
+        return king;
     }
 
+    //FIXME
+  /*  public Rook getKingsideRook(PlayerColor playerColor) {
+        Position kingsideRookPosition;
+        if (playerColor.equals(PlayerColor.WHITE)) {
+            if (getPiece(kingsideRookPosition){
+
+            }
+        } else {
+            kingsideRookPosition = new Position(0, 7);
+        }
+        return (Rook) getPiece(kingsideRookPosition);
+    }
+*/
     /**
      * @return the color of the chessboard square corresponding to position.
      */

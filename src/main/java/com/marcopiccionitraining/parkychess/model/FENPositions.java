@@ -1,7 +1,7 @@
 package com.marcopiccionitraining.parkychess.model;
 
 public interface FENPositions {
-    String FEN_SIMPLEST_PLAYABLE = "7k/8/8/8/8/8/7P/7K w - - 0 1";
+    String FEN_SIMPLEST_PLAYABLE_WHITE = "7k/8/8/8/8/8/7P/7K w - - 0 1";
     String FEN_SIMPLEST_PLAYABLE_2 = "7k/8/8/8/8/8/7P/6K1 b - - 0 1";
     String FEN_SIMPLEST_PLAYABLE_3 = "6k1/8/8/8/8/8/7P/6K1 w - - 0 1";
     String FEN_KING_AND_PAWN_VS_KING = "8/8/7k/7P/8/8/8/7K b - - 0 1";
@@ -248,5 +248,4 @@ public interface FENPositions {
     String FEN_TEST_LOSING_CASTLE_RIGHTS_2_SIMPLEST = "4k3/8/8/8/8/8/8/4K2R w K - 0 1";
     String FEN_SIMPLEST_PLAYABLE_KING_AT_HOME_BLACK = "4k3/8/8/8/8/8/7P/4K3 b - - 0 1";
     String FEN_SIMPLEST_PLAYABLE_KING_AT_HOME_WHITE = "7k/8/8/8/8/8/7P/4K3 w - - 0 1";
-    String FEN_SIMPLEST_PLAYABLE_WHITE = "7k/8/8/8/8/8/7P/7K w - - 0 1";
 }

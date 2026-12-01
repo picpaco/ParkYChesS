@@ -10,6 +10,7 @@ import java.util.Objects;
  * 1. upper left corner is the first position (position 0,0).
  * 2. rows increase from top (0) to bottom (7).
  * 3. columns increase from left (0) to right (7).
+ * 4. (-1,-1) represents an invalid position (off the board).
  */
 public final class Position {
     /**
@@ -55,7 +56,7 @@ public final class Position {
 
     private @NonNull String toAlgebraic() {
         if (row == -1 || column == -1) {
-            return "OuT";
+            return " Out of board";
         }
         StringBuilder algebraicForm = new StringBuilder();
         switch (column) {

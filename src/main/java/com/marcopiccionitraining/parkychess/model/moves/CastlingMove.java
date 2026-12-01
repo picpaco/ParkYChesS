@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Objects;
+
 @Slf4j
 public class CastlingMove extends Move {
 
@@ -22,12 +24,11 @@ public class CastlingMove extends Move {
     private StandardMove rookStandardMove;
 
     public CastlingMove(@NonNull MoveNames moveName, @NonNull Position kingFromPosition) {
-        log.debug("Castling Move {} created.", moveName);
         assert moveName.equals(MoveNames.KINGSIDE_CASTLE) || moveName.equals(MoveNames.QUEENSIDE_CASTLE) :
                 "The allowed names for this move are: KINGSIDE_CASTLE and QUEENSIDE_CASTLE";
         assert (kingFromPosition.getRow() == 0 || kingFromPosition.getRow() == 7) &&
-                (kingFromPosition.getColumn() == 4) :
-                "The king cannot perform move " + moveName + " because it is mispositioned: " + kingFromPosition;
+                (kingFromPosition.getColumn() == 4) : "The king cannot perform move " + moveName +
+                " because it is mispositioned: " + kingFromPosition;
         setName(moveName);
         setFrom(kingFromPosition);
         if (getName().equals(MoveNames.KINGSIDE_CASTLE)) {
@@ -41,7 +42,9 @@ public class CastlingMove extends Move {
             rookFromPosition = new Position(kingFromPosition.getRow(), 0);
             rookToPosition = new Position(kingFromPosition.getRow(), 3);
         }
-        assert getFrom().equals(kingFromPosition) : "The king must be on " + kingFromPosition;
+        assert Objects.equals(getFrom(), kingFromPosition) : "The king's from position (constructor arg) " +
+                kingFromPosition + " and the castling move 'from' field " + getFrom() + " must correspond.";
+        log.debug("Move {} created.", moveName);
     }
 
     @Override
@@ -51,32 +54,38 @@ public class CastlingMove extends Move {
         assert (chessboard.getPiece(rookFromPosition).getName()).equals(PieceNames.ROOK) :
                 "There should be a rook in the rookFrom position";
         log.error("Executing castling move {}.", getName());
-        kingStandardMove = new StandardMove(getFrom(), getTo());
-        log.error("Executing castling part 1: moving king from {} to {}...", getFrom(), getTo());
-        kingStandardMove.execute(chessboard);
-        rookStandardMove = new StandardMove(rookFromPosition, rookToPosition);
-        log.error("Executing castling part 2: moving rook from {} to {}...", rookFromPosition, rookToPosition);
-        rookStandardMove.execute(chessboard);
-        if (getName().equals(MoveNames.KINGSIDE_CASTLE) &&
-                (chessboard.getPiece(getTo()).getColor()).equals(PlayerColor.BLACK) ) {
-            chessboard.setBlackKingsideCastlingPossibleFromFEN(false);
-            chessboard.setBlackKingPosition(getTo());
+        log.error("Before castling execution: king is in {}; rook is in {}.", getFrom(), rookFromPosition);
+        log.error("Executing castling part 1 (king move) from {} to {}...", getFrom(), getTo());
+        King king = (King)(chessboard.getPiece(getFrom()));
+        chessboard.setPiece(king, getTo());
+        chessboard.setEmpty(getFrom());
+        king.setFlaggedAsHavingAlreadyMoved(true);
+        log.error("Executing castling part 2 (rook move) from {} to {}...", rookFromPosition, rookToPosition);
+        Rook rook = (Rook)(chessboard.getPiece(rookFromPosition));
+        chessboard.setPiece(rook, rookToPosition);
+        chessboard.setEmpty(rookFromPosition);
+        rook.setFlaggedAsHavingAlreadyMoved(true);
+        if (getName().equals(MoveNames.KINGSIDE_CASTLE)) {
+            if (chessboard.getCurrentPlayerColor().equals(PlayerColor.BLACK)){
+                log.error("blackKingsideCastlingPossibleFromFEN = {}", chessboard.isBlackKingsideCastlingPossibleFromFEN());
+                chessboard.setBlackKingsideCastlingPossibleFromFEN(false);
+                chessboard.setBlackKingPosition(getTo());
+            } else {
+                log.error("whiteKingsideCastlingPossibleFromFEN = {}", chessboard.isWhiteKingsideCastlingPossibleFromFEN());
+                chessboard.setWhiteKingsideCastlingPossibleFromFEN(false);
+                chessboard.setWhiteKingPosition(getTo());
+            }
         }
-        if (getName().equals(MoveNames.KINGSIDE_CASTLE) &&
-                (chessboard.getPiece(getTo()).getColor()).equals(PlayerColor.WHITE) ) {
-            chessboard.setWhiteKingsideCastlingPossibleFromFEN(false);
-            chessboard.setWhiteKingPosition(getTo());
+        if (getName().equals(MoveNames.QUEENSIDE_CASTLE)) {
+            if ((chessboard.getCurrentPlayerColor().equals(PlayerColor.BLACK))) {
+                chessboard.setBlackQueensideCastlingPossibleFromFEN(false);
+                chessboard.setBlackKingPosition(getTo());
+            } else {
+                chessboard.setWhiteQueensideCastlingPossibleFromFEN(false);
+                chessboard.setWhiteKingPosition(getTo());
+            }
         }
-        if (getName().equals(MoveNames.QUEENSIDE_CASTLE) &&
-                (chessboard.getPiece(getTo()).getColor()).equals(PlayerColor.BLACK) ) {
-            chessboard.setBlackQueensideCastlingPossibleFromFEN(false);
-            chessboard.setBlackKingPosition(getTo());
-        }
-        if (getName().equals(MoveNames.QUEENSIDE_CASTLE) && (chessboard.getPiece(getTo()).getColor()).equals(PlayerColor.WHITE) ) {
-            chessboard.setWhiteQueensideCastlingPossibleFromFEN(false);
-            chessboard.setWhiteKingPosition(getTo());
-        }
-        log.error("Castling executed.");
+        log.error("{} executed.", getName());
         return false;
     }
 
@@ -84,33 +93,50 @@ public class CastlingMove extends Move {
     public void undo(@NonNull Board chessboard, LocalGameState localGameState) {
         assert chessboard.isEmpty(rookFromPosition) : "Original rook's 'from' position should be empty before undoing this move.";
         assert chessboard.isEmpty(getFrom()) : "Original king's 'from' position should be empty before undoing this move.";
-        log.debug("Before castling undo: king is in {}; rook is in {}.", getTo(), rookToPosition);
-        Rook rook = (Rook) chessboard.getPiece(getRookToPosition());
-        King king = chessboard.getKing(rook.getColor());
+        log.error("Before castling undo: king is on {}; rook is on {}.", getTo(), rookToPosition);
+        Rook rook = (Rook) chessboard.getPiece(rookToPosition);
+        King king = (King)chessboard.getPiece(getTo());
+        log.error("Undoing {} move {}. Has king moved already? {}", king.getColor(), this.getName(),
+                king.isFlaggedAsHavingAlreadyMoved());
         chessboard.setPiece(king, getFrom());
-        king.setFlaggedAsHavingAlreadyMoved(localGameState.isKingFlaggedAsHavingAlreadyMoved());
+        king.setFlaggedAsHavingAlreadyMoved(false);
         chessboard.setEmpty(getTo());
         chessboard.setPiece(rook, rookFromPosition);
-        rook.setFlaggedAsHavingAlreadyMoved(localGameState.isRookFlaggedAsHavingAlreadyMoved());
+        if (getName().equals(MoveNames.KINGSIDE_CASTLE)) {
+            if (rook.getColor().equals(PlayerColor.BLACK)) {
+                chessboard.setBlackKingsideCastlingPossibleFromFEN(true);
+                rook.setFlaggedAsHavingAlreadyMoved(localGameState.isBlackKingsideRookFlaggedAsHavingAlreadyMoved());
+            } else {
+                chessboard.setWhiteKingsideCastlingPossibleFromFEN(true);
+                rook.setFlaggedAsHavingAlreadyMoved(localGameState.isWhiteKingsideRookFlaggedAsHavingAlreadyMoved());
+            }
+        }
+        if (getName().equals(MoveNames.QUEENSIDE_CASTLE)) {
+            if (rook.getColor().equals(PlayerColor.BLACK)) {
+                chessboard.setBlackQueensideCastlingPossibleFromFEN(true);
+                rook.setFlaggedAsHavingAlreadyMoved(localGameState.isBlackQueensideRookFlaggedAsHavingAlreadyMoved());
+            } else {
+                chessboard.setWhiteQueensideCastlingPossibleFromFEN(true);
+                rook.setFlaggedAsHavingAlreadyMoved(localGameState.isWhiteQueensideRookFlaggedAsHavingAlreadyMoved());
+            }
+        }
         chessboard.setEmpty(rookToPosition);
-        chessboard.setBlackKingsideCastlingPossibleFromFEN(localGameState.isBlackKingsideCastlingPossible());
-        chessboard.setBlackQueensideCastlingPossibleFromFEN(localGameState.isBlackQueensideCastlingPossible());
-        chessboard.setWhiteKingsideCastlingPossibleFromFEN(localGameState.isWhiteKingsideCastlingPossible());
-        chessboard.setWhiteQueensideCastlingPossibleFromFEN(localGameState.isWhiteQueensideCastlingPossible());
-        chessboard.setBlackKingPosition(getFrom());
-        chessboard.setWhiteKingPosition(getFrom());
-        log.debug("After castling undo: king is in {}; rook is in {}.", getFrom(), rookFromPosition);
+        chessboard.setBlackKingPosition(localGameState.getBlackKingPosition());
+        chessboard.setWhiteKingPosition(localGameState.getWhiteKingPosition());
+        log.error("After castling undo: king is in {}; rook is in {}.", getFrom(), rookFromPosition);
     }
 
     /**
      * Conditions that must hold in order to declare a castling move legal:
-     * // 1. Castling must be a pseudolegal move:
-     * // 1.1. Castling must be allowed by FEN, or
-     * // 1.1.1. King and rook should be in their home square, and
-     * // 1.1.2. Path between king and rook must be free of pieces, and
-     * // 1.1.3. King and rook must have not moved before.
-     * // 2. King must not be under check.
-     * // 3. Path between king and rook must not be under check.
+     * // Castling must be a pseudolegal move, that is:
+     * // -- Castling must be allowed by FEN,
+     * // or
+     * // -- King and rook should be in their home square and
+     * //    King and rook must have not moved before, and
+     * //    Path between king and rook must be free of pieces;
+     * // and (in addition to being a pseudolegal move):
+     * // King must not be under check.
+     * // The path between king and rook must not be under check.
      */
     @Override
     public boolean isLegal(@NonNull Board chessboard) {
@@ -122,38 +148,42 @@ public class CastlingMove extends Move {
         }
         assert !(chessboard.isEmpty(getFrom())) : "There must be a piece in " + getFrom();
         log.debug("kingCastlingSide: {}", kingCastlingSide);
-        LocalGameState localGameState1 = new LocalGameState(chessboard);
+        King king = (King)(chessboard.getPiece(getFrom()));
+        Rook rook = (Rook)chessboard.getPiece(getRookFromPosition());
+     //   LocalGameState localGameState1 = new LocalGameState(chessboard);
+     //   LocalGameState localGameState = new LocalGameState(chessboard);
         Position firstCastlingKingStep = getFrom().stepTowardsDirection(kingCastlingSide);
-        StandardMove kingStep1 = new StandardMove(getFrom(), firstCastlingKingStep);
-        kingStep1.execute(chessboard);
-        LocalGameState localGameState2 = new LocalGameState(chessboard);
+        chessboard.setPiece(king, firstCastlingKingStep);
+        //StandardMove kingStep1 = new StandardMove(getFrom(), firstCastlingKingStep);
+        //kingStep1.execute(chessboard);
         if (chessboard.isPlayerInCheck(kingColor)) {
-            log.error("{} is illegal because {} would be in check while passing over the first square of the castling path.",
+            log.error("{} is illegal because {} king would be in check on the 1st castling step.",
                     getName(), kingColor);
-            kingStep1.undo(chessboard, localGameState1);
+            //kingStep1.undo(chessboard, localGameState1);
+            chessboard.setPiece(king, getFrom());
+            chessboard.setEmpty(firstCastlingKingStep);
+            king.setFlaggedAsHavingAlreadyMoved(false);
             return false;
         }
-        Position secondCastlingKingStep = firstCastlingKingStep.stepTowardsDirection(kingCastlingSide);
-        log.debug("Performing the second castling king step and checking if there is a check.");
-        StandardMove kingStep2 = new StandardMove(firstCastlingKingStep, secondCastlingKingStep);
-        kingStep2.execute(chessboard);
+      //  Position secondCastlingKingStep = firstCastlingKingStep.stepTowardsDirection(kingCastlingSide);
+        chessboard.setPiece(king, getTo());
+        chessboard.setEmpty(firstCastlingKingStep);
+        chessboard.setPiece(rook, rookToPosition);
+        chessboard.setEmpty(rookFromPosition);
         if (chessboard.isPlayerInCheck(kingColor)) {
-            log.error("{} is illegal because {} would be in check after performing the second castling step of the path.",
+            log.error("{} is illegal because {} king would be in check on the 2nd castling step.",
                     getName(), kingColor);
-            kingStep2.undo(chessboard, localGameState2);
-            kingStep1.undo(chessboard, localGameState1);
+            king.setFlaggedAsHavingAlreadyMoved(false);
+            chessboard.setPiece(king, getFrom());
+            chessboard.setEmpty(getTo());
+            chessboard.setPiece(rook, rookFromPosition);
+            chessboard.setEmpty(rookToPosition);
             return false;
         }
-        StandardMove rookMove = new StandardMove(rookFromPosition, rookToPosition);
-        rookMove.execute(chessboard);
-        if (chessboard.isPlayerInCheck(kingColor)) {
-            log.error("{} is illegal because {} would be in check after performing the final castling rook move.",
-                    getName(), kingColor);
-            return false;
-        }
-        rookMove.undo(chessboard, localGameState1);
-        kingStep2.undo(chessboard, localGameState2);
-        kingStep1.undo(chessboard, localGameState1);
+        chessboard.setPiece(king, getFrom());
+        chessboard.setEmpty(getTo());
+        chessboard.setPiece(rook, rookFromPosition);
+        chessboard.setEmpty(rookToPosition);
         log.error("{} is legal.", getName());
         return true;
     }
