@@ -25,7 +25,6 @@ public class DoublePawnMove extends Move {
     public DoublePawnMove (@NonNull Position from, @NonNull Position to, @NonNull Board chessboard) {
         log.debug("{} will move from: {}; to: {}", PlayerColor.getOpponentColor(chessboard.getCurrentPlayerColor()), from, to);
         log.debug("from is empty?: {}; to is empty?: {}", chessboard.isEmpty(from), chessboard.isEmpty(to));
-        assert chessboard.getPiece(from).getName().equals(PieceNames.PAWN) : "The subject of a double move is a pawn.";
         assert (from.getRow() == 1 && chessboard.getPiece(from).getColor().equals(PlayerColor.BLACK)) ||
                 (from.getRow() == 6 && chessboard.getPiece(from).getColor().equals(PlayerColor.WHITE)) :
                 "The pawn executing a double move must be in its home square.";
@@ -78,7 +77,7 @@ public class DoublePawnMove extends Move {
     @Override
     public void undo (@NonNull Board chessboard, LocalGameState localGameState) {
         log.error("Undoing double pawn move {}{}", getFrom(),getTo());
-        Pawn pawn = (Pawn) chessboard.getPiece(getTo());
+        Pawn pawn = (Pawn) localGameState.getChessboard().getPiece(getTo());
         chessboard.setPiece(pawn, getFrom());
         chessboard.setEmpty(getTo());
         chessboard.setCurrentPlayerColor(localGameState.getCurrentPlayerColor());

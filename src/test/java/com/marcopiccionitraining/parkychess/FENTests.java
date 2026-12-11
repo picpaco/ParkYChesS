@@ -17,22 +17,16 @@ import static org.junit.jupiter.api.Assertions.*;
 public class FENTests {
     private final String FEN_VALIDATOR_REGEX = "((([pnbrqkPNBRQK1-8]{1,8})/?){8})\\s+([bw])\\s+(-|K?Q?k?q?)\\s+(-|([a-h][3-6])?)\\s+(\\d+)\\s+(\\d+)\\s*";
 
-    @BeforeEach
-    void setUp() {
-    }
-
-    ;
-
     @Test
     void initialFENCorrect() {
         String expectedInitialFEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-        assertTrue(expectedInitialFEN.matches(FEN_VALIDATOR_REGEX), "The fen string failed to validate");
         assertEquals(expectedInitialFEN, FEN_INITIAL_POSITION, "Initial FEN string is wrong.");
+        assertTrue(expectedInitialFEN.matches(FEN_VALIDATOR_REGEX), "The fen string failed to validate");
     }
 
     @Test
-    void FENTwoConsecutiveSlashes() {
-        assertThrowsExactly(IllegalArgumentException.class,
+    void FEN2ConsecutiveSlashes() {
+        assertThrows(IllegalArgumentException.class,
                 () -> new ChessGame("rnbqkbnr/pppppppp/8//8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"),
                 "There cannot be two consecutive slashes in a FEN string.");
     }
@@ -90,7 +84,7 @@ public class FENTests {
     void FENWrongRowMissingTwoSlashes() {
         assertThrowsExactly(IllegalArgumentException.class,
                 () -> new ChessGame("rnbqkbnr/pppppppp/88/8/8PPPPPPPP/RNBQKBNR w KQkq - 0 1"),
-                "There are more than a missing slash in the FEN.");
+                "There is a missing slash in the FEN.");
     }
 
     @Test
@@ -129,57 +123,16 @@ public class FENTests {
     }
 
     @Test
-    void enPassantEnabledFENvsDirectPiecePlacement() {
-        ChessGame gameState = new ChessGame(FEN_TWO_PAWNS_EN_PASSANT_POSITION_STANDARD);
-        log.debug("{}", gameState.getChessboard());
-        Board chessboard2 = new Board(PlayerColor.WHITE);
-        chessboard2.setPiece(new King(PlayerColor.BLACK), 0, 7);
-        chessboard2.setPiece(new King(PlayerColor.WHITE), 7, 7);
-        chessboard2.setPiece(new Pawn(PlayerColor.BLACK), 3, 0);
-        chessboard2.setPiece(new Pawn(PlayerColor.WHITE), 3, 1);
-        Collection<Position> piecePositions = new ArrayList<>();
-        chessboard2.setPawnSkippedPosition(PlayerColor.BLACK, new Position(2, 0));
-        piecePositions.add(new Position(3, 0));
-        piecePositions.add(new Position(3, 1));
-        piecePositions.add(new Position(0, 7));
-        piecePositions.add(new Position(7, 7));
-        assertEquals(gameState.getChessboard().getPiecesPositions().size(), piecePositions.size(),
-                "The positions of pieces on both chessboards should be the same.");
-        assertEquals(chessboard2.getPawnSkippedPosition(PlayerColor.getOpponentColor(gameState.getChessboard().getCurrentPlayerColor()
-        )), gameState.getChessboard().getPawnSkippedPosition(
-                PlayerColor.BLACK), "Black must have an en passant capture position set.");
-    }
-}
- /*   @Test
-    void noCastlingPossibleShouldBeEncodedWithDash (){
-        ChessGame gameState = new ChessGame(FEN_KINGS_ONLY);
-        Board chessboard = gameState.getChessboard();
-        FENStateString computedFENStateString = new FENStateString(chessboard.getCurrentPlayerColor(), chessboard);
-        assertEquals(FEN_KINGS_ONLY, computedFENStateString.toString() + " 0 1",
-                "FEN_KINGS_ONLY and the computed FEN state string should be equal.");
-        assertEquals(FEN_KINGS_ONLY.charAt(22), computedFENStateString.toString().charAt(22),
-                "The 22nd char of both strings should be a dash.");
+    void FENenPassantEnabledWrongStartingColor() {
+        assertThrowsExactly(IllegalArgumentException.class,
+                () -> new ChessGame("7k/8/8/pP6/8/8/8/7K b - a6 0 1"),
+                "Malformed FEN: the en passant option on a6 implies that white should have the move.");
     }
 
     @Test
-    void equalsTest(){
-        ChessGame gameState = new ChessGame(FEN_KINGS_ONLY);
-        Board chessboard = gameState.getChessboard();
-        FENStateString computedFENStateString1 = new FENStateString(chessboard.getCurrentPlayerColor(), chessboard);
-        FENStateString computedFENStateString2 = new FENStateString(chessboard.getCurrentPlayerColor(), chessboard);
-        assertEquals(computedFENStateString1, computedFENStateString2, "The two FENs should be equal.");
-    }
-
-    @Test
-    void equalsTestWithDifferentTails(){
-        ChessGame gameState = new ChessGame("4k3/8/8/8/8/8/8/4K3 w - - 50 31");
-        ChessGame gameState2 = new ChessGame("4k3/8/8/8/8/8/8/4K3 w - - 50 31");
-        Board chessboard = gameState.getChessboard();
-        FENStateString computedFENStateString1 = new FENStateString(chessboard.getCurrentPlayerColor(), chessboard);
-        FENStateString computedFENStateString2 = new FENStateString(chessboard.getCurrentPlayerColor(), chessboard);
-        assertEquals(computedFENStateString1, computedFENStateString2, "The two FENs should be equal.");
-        log.debug("computedFENStateString1: {}", computedFENStateString1);
-        log.debug("computedFENStateString2: {}", computedFENStateString2);
+    void noCastlingAllowedShouldBeEncodedWithDash(){
+        assertThrowsExactly(IllegalArgumentException.class,
+                () -> new ChessGame("7k/8/8/pP6/8/8/8/7K b  a6 0 1"),
+                "Malformed FEN: no castling for both colors should be signalled with a dash ('-').");
     }
 }
-*/

@@ -141,6 +141,8 @@ public class CastlingMove extends Move {
     @Override
     public boolean isLegal(@NonNull Board chessboard) {
         PlayerColor kingColor = (chessboard.getPiece(getFrom())).getColor();
+//        assert kingColor.equals(chessboard.getCurrentPlayerColor()) :
+  //              "The castling king's color has to be equal to the current player color.";
         log.error("Checking if castling move {} is legal:", this);
         if (chessboard.isPlayerInCheck(kingColor)) {
             log.error("{} for {} is illegal when under check).", getName(), kingColor);

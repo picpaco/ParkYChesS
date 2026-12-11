@@ -124,8 +124,8 @@ public class King extends Piece {
             log.error("King or rook are not positioned for castling.");
             return false;
         }
-        if (chessboard.isPlayerInCheck(chessboard.getCurrentPlayerColor())) {
-            log.error("{} king is under check.", chessboard.getCurrentPlayerColor());
+        if (chessboard.isPlayerInCheck(color)) {
+            log.error("{} king is under check.", color);
             return false;
         }
         if (isKingsideCastlePossibleFromFEN) {
@@ -171,8 +171,8 @@ public class King extends Piece {
             log.error("King or rook are not positioned for castling.");
             return false;
         }
-        if (chessboard.isPlayerInCheck(chessboard.getCurrentPlayerColor())) {
-            log.debug("{} king is under check.", chessboard.getCurrentPlayerColor());
+        if (chessboard.isPlayerInCheck(color)) {
+            log.debug("{} king is under check.", color);
             return false;
         }
         if (isQueensideCastlePossibleFromFEN) {
@@ -202,10 +202,10 @@ public class King extends Piece {
 
     @Override
     public boolean canCaptureOpponentKing (@NonNull Position from,
-                                           @NonNull PlayerColor opponentPlayerColor,
+                                           @NonNull PlayerColor opponentColor,
                                            @NonNull Board chessboard) {
-        assert chessboard.getPiece(from) == null || chessboard.getPiece(from).getName().equals(PieceNames.KING) :
-                "If there is a piece on " + from + ", it must be a King.";
+        assert chessboard.getPiece(from).getName().equals(PieceNames.KING) :
+                "The piece on " + from + ", must be a King.";
         log.debug("King on {}: {}", from,chessboard.getPiece(from));
         List<Position> capturePositions = PiecesReachableSquares.getKingPseudoLegalPositions(from);
         for (Position pseudoLegalPosition : capturePositions){
@@ -215,11 +215,12 @@ public class King extends Piece {
             if (chessboard.getPiece(pseudoLegalPosition).getColor().equals(getColor())){
                 continue;
             }
-            if (!(chessboard.getPiece(pseudoLegalPosition).getName().equals(PieceNames.KING))){
-                continue;
+            if (chessboard.getPiece(pseudoLegalPosition).getName().equals(PieceNames.KING)){
+                log.error("Can capture opponent king.");
+                return true;
             }
-            return true;
         }
+        log.error("Cannot capture opponent king.");
         return false;
     }
 

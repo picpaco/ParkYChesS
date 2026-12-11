@@ -8,6 +8,7 @@ import lombok.NonNull;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
+
 import java.util.*;
 import java.util.regex.Pattern;
 
@@ -79,9 +80,7 @@ public class ChessGame {
      */
     public ChessGame(@NonNull String externalFEN) {
         log.debug("External FEN: {}", externalFEN);
-        if (!(isValidAsFEN(externalFEN))) {
-            throw new IllegalArgumentException("The input FEN string is not valid.");
-        }
+        validateFEN(externalFEN);
         chessboard = new Board(PlayerColor.UNDETERMINED);
         setPositionFromFEN(externalFEN);
         Long zobristKey = chessboard.getNewZobristKey(new LocalGameState(chessboard));
@@ -113,8 +112,10 @@ public class ChessGame {
         assert !(chessboard.isEmpty(position)) : "There must be a piece at position " + position;
         List<Move> legalMovesForPiece = new ArrayList<>();
         Piece piece = chessboard.getPiece(position);
+      //  assert piece.getColor().equals(chessboard.getCurrentPlayerColor()) :
+      //          "The piece's color must be equal to the current player color.";
         List<Move> pseudoLegalMoves = piece.getPseudoLegalMoves(position, chessboard);
-        log.error("$$$$PseudoLegalMoves for piece {}{}: {}", piece, position, pseudoLegalMoves);
+        log.error("PseudoLegalMoves for piece {}{}: {}", piece, position, pseudoLegalMoves);
         for (Move pseudoLegalMove : pseudoLegalMoves) {
             log.debug("Analyzing pseudoLegalMove: {} to see if it is legal:", pseudoLegalMove);
             if (pseudoLegalMove.isLegal(chessboard)){
@@ -144,36 +145,44 @@ public class ChessGame {
         for (Position piecePositionForColor : piecesPositionsForColor) {
             Piece piece = chessboard.getPiece(piecePositionForColor);
             log.debug("2. The {} piece processed now is: {}{}", playerColor, piece, piecePositionForColor);
-            List<Move> pseudoLegalMovesForColorAtPosition = piece.getPseudoLegalMoves (piecePositionForColor, chessboard);
+     /*       List<Move> pseudoLegalMovesForColorAtPosition = piece.getPseudoLegalMoves (piecePositionForColor, chessboard);
             log.debug("3. Pseudolegal moves for {} at position {}: {}", piece, piecePositionForColor,
                     pseudoLegalMovesForColorAtPosition);
+            if (pseudoLegalMovesForColorAtPosition.isEmpty()){
+                return legalMovesForColor;
+            }
             log.debug("4. Loop across pseudolegal moves to select the legal moves:");
             for (Move pseudoLegalMove : pseudoLegalMovesForColorAtPosition) {
                 if (pseudoLegalMove.isLegal(chessboard)){
                     legalMovesForColor.add(pseudoLegalMove);
                     log.error("5a. PseudoLegalMove {} is legal.", pseudoLegalMove);
                 } else {
-                    log.error("5b. PseudoLegalMove {} is illegal.", pseudoLegalMove);
+                     log.error("5b. PseudoLegalMove {} is illegal.", pseudoLegalMove);
+                    log.error("Situation: {}", chessboard);
                 }
                 log.debug("Chessboard after legality check: {}", chessboard);
             }
+        }*/
+            ////////////////////////////////////////////////////////////////////////////////////
+            legalMovesForColor.addAll(getLegalMovesForPieceAtPosition(piecePositionForColor));
         }
-        log.error("Found the following legal moves for {}: {}", playerColor, legalMovesForColor);
+        ////////////////////////////////////////////////////////////////////////////////
+        log.error("I have found the following legal moves for {}: {}", playerColor, legalMovesForColor);
         return legalMovesForColor;
     }
 
-    private boolean isValidAsFEN(String s) {
-        if (!(FEN_VALIDATOR_REGEX.matcher(s).matches())) {
-            return false;
+    private void validateFEN(String FENString) {
+        if (!(FEN_VALIDATOR_REGEX.matcher(FENString).matches())) {
+            throw new IllegalArgumentException("Invalid FEN: regex validator did not find a match: " + FENString);
         }
-        log.trace("There are {} occurrences of '/'", StringUtils.countOccurrencesOf(s, "/"));
-        if (StringUtils.countOccurrencesOf(s, "/") != 7) {
-            return false;
+        log.trace("There are {} occurrences of '/'", StringUtils.countOccurrencesOf(FENString, "/"));
+        if (StringUtils.countOccurrencesOf(FENString, "/") != 7) {
+            throw new IllegalArgumentException("There are not 7 occurrences of '/' in the FEN: " + FENString);
         }
-        String[] fenSections = s.split(" ");
+        String[] fenSections = FENString.split(" ");
         String[] rows = fenSections[0].split("/");
         if (rows[0].contains("p") || rows[0].contains("P") || rows[7].contains("p") || rows[7].contains("P")) {
-            return false;
+            throw new IllegalArgumentException("Malformed FEN: en passant 2-char field contains wrong chars: " + FENString);
         }
         for (String row : rows) {
             int numberOfEmptySquaresPerRow = 0;
@@ -188,33 +197,54 @@ public class ChessGame {
                     log.trace("numberOfSquaresPerRow = {}", numberOfSquaresPerRow);
                     if (numberOfEmptySquaresPerRow > 8) {
                         log.trace("Just before returning false: numberOfEmptySquaresPerRow = {}", numberOfEmptySquaresPerRow);
-                        return false;
+                        throw new IllegalArgumentException("Malformed FEN: numberOfEmptySquaresPerRow cannot be > 8: " + FENString);
                     }
                 } else {
                     numberOfSquaresPerRow++;
                     log.trace("After a piece symbol: numberOfSquaresPerRow = {}", numberOfSquaresPerRow);
                     if (numberOfSquaresPerRow > 8) {
                         log.trace("Just before returning false: numberOfSquaresPerRow = {}", numberOfSquaresPerRow);
-                        return false;
+                        throw new IllegalArgumentException("Malformed FEN: number of squares per row cannot be > 8: " + FENString);
                     }
                 }
             }
             if (numberOfSquaresPerRow < 8) {
                 log.trace("numberOfSquaresPerRow < 8 after analizing the row. Just before returning false: numberOfSquaresPerRow = {}", numberOfSquaresPerRow);
-                return false;
+                throw new IllegalArgumentException("Malformed FEN: number of squares per row cannot be < 8: " + FENString);
             }
         }
+        if(fenSections[2].isEmpty()){
+            log.error("Malformed FEN: castling rights string is empty.");
+            throw new IllegalArgumentException("Malformed FEN: castling rights string is empty: "
+                    + FENString);
+        }
+        if(!fenSections[2].contains("-") && !fenSections[2].contains("K") &&
+                !fenSections[2].contains("k") && !fenSections[2].contains("q") &&
+                !fenSections[2].contains("Q")){
+            log.error("Malformed FEN: castling rights string contains invalid characters.");
+            throw new IllegalArgumentException("Malformed FEN: castling rights string  contains invalid characters: "
+                    + FENString);
+        }
+        if(!fenSections[3].contains("6") && !fenSections[3].contains("3") &&
+                !fenSections[3].contains("-")){
+            log.error("Malformed FEN: castling rights string contains invalid characters.");
+            throw new IllegalArgumentException("Malformed FEN: castling rights string contains invalid characters: "
+                    + FENString);
+        }
         int numBlackKings = 0;
-        int numWhiteKing = 0;
+        int numWhiteKings = 0;
         for (int i = 0; i < fenSections[0].length(); i++) {
             if (fenSections[0].charAt(i) == 'k') {
                 numBlackKings++;
             }
             if (fenSections[0].charAt(i) == 'K') {
-                numWhiteKing++;
+                numWhiteKings++;
             }
         }
-        return numBlackKings == 1 && numWhiteKing == 1;
+        if(numBlackKings != 1 || numWhiteKings != 1){
+            throw new IllegalArgumentException("Malformed FEN: a king is missing or there is one more than is legal: "
+                    + FENString);
+        }
     }
 
     @NonNull
@@ -263,7 +293,7 @@ public class ChessGame {
             if (fenSections[1].equals("b")) {
                 chessboard.setCurrentPlayerColor(PlayerColor.BLACK);
             } else {
-                throw new RuntimeException("Unexpected character '" +
+                throw new IllegalArgumentException("Unexpected character '" +
                         fenSections[1] + "' encountered in FEN string while analyzing which color moves first.");
             }
         }
@@ -272,51 +302,75 @@ public class ChessGame {
         String trimmedCastlingRights = fenSections[2].trim();
         switch (trimmedCastlingRights) {
             case "":
-                log.error("No castling rights found in FEN string.");
+                throw new RuntimeException("The input FEN string is not valid: no castling rights string found.");
+            case "-":
+                log.debug("Neither Black nor White can castle.");
+                chessboard.setBlackKingsideCastlingPossibleFromFEN(false);
+                chessboard.setBlackQueensideCastlingPossibleFromFEN(false);
+                chessboard.setWhiteKingsideCastlingPossibleFromFEN(false);
+                chessboard.setWhiteQueensideCastlingPossibleFromFEN(false);
                 break;
-            case "-", "K","Q","k","q":
+            case "K","Q","k","q":
                 compute1charCastlingRights(trimmedCastlingRights);
                 break;
             case "KQ", "Kk", "Kq", "Qk", "Qq", "kq":
                 compute2CharCastlingRights(trimmedCastlingRights);
                 break;
-            case "KQk", "KQq", "Kkq", "Qkq" :
+            case "KQk", "KQq", "Kkq", "Qkq":
                 compute3CharCastlingRights(trimmedCastlingRights);
                 break;
             case "KQkq":
-                assert chessboard.getPiece(0,4).getName().equals(PieceNames.KING) &&
+                boolean expectedBlackKingStatus =
+                        chessboard.getPiece(0,4).getName().equals(PieceNames.KING) &&
                         chessboard.getPiece(0,4).getColor().equals(PlayerColor.BLACK) &&
-                        ! (chessboard.getPiece(0, 4).isFlaggedAsHavingAlreadyMoved()) :
-                        "The black king should be at home and should have never moved before.";
-                assert chessboard.getPiece(7,4).getName().equals(PieceNames.KING) &&
+                        !(chessboard.getPiece(0, 4).isFlaggedAsHavingAlreadyMoved());
+                if (!expectedBlackKingStatus) {
+                    throw new RuntimeException("The black king should be in e8 and should have never moved before.");
+                }
+                boolean expectedWhiteKingStatus =
+                        chessboard.getPiece(7,4).getName().equals(PieceNames.KING) &&
                         chessboard.getPiece(7,4).getColor().equals(PlayerColor.WHITE) &&
-                        ! (chessboard.getPiece(7, 4).isFlaggedAsHavingAlreadyMoved()) :
-                        "The white king should be at home and should have never moved before.";
-                assert chessboard.getPiece(0, 7).getName().equals(PieceNames.ROOK) &&
+                        !(chessboard.getPiece(7, 4).isFlaggedAsHavingAlreadyMoved());
+                if (!expectedWhiteKingStatus) {
+                    throw new RuntimeException("The white king should be in e1 and should have never moved before.");
+                }
+                boolean expectedBlackRooka8Status =
+                        chessboard.getPiece(0, 0).getName().equals(PieceNames.ROOK) &&
+                                chessboard.getPiece(0, 0).getColor().equals(PlayerColor.BLACK) &&
+                                !(chessboard.getPiece(0, 0).isFlaggedAsHavingAlreadyMoved());
+                if (!expectedBlackRooka8Status) {
+                    throw new RuntimeException("There should be a black rook in a8 which has never moved before");
+                }
+                boolean expectedBlackRookh8Status =
+                        chessboard.getPiece(0, 7).getName().equals(PieceNames.ROOK) &&
                         chessboard.getPiece(0, 7).getColor().equals(PlayerColor.BLACK) &&
-                        !(chessboard.getPiece(0, 7).isFlaggedAsHavingAlreadyMoved()) :
-                        "There should be a black rook in (0,7) which has never moved before";
-                assert chessboard.getPiece(0, 0).getName().equals(PieceNames.ROOK) &&
-                        chessboard.getPiece(0, 0).getColor().equals(PlayerColor.BLACK) &&
-                        !(chessboard.getPiece(0, 0).isFlaggedAsHavingAlreadyMoved()) :
-                        "There should be a black rook in (0,0) which has never moved before";
-                assert chessboard.getPiece(7, 0).getName().equals(PieceNames.ROOK) &&
-                        chessboard.getPiece(7, 0).getColor().equals(PlayerColor.WHITE) &&
-                        !(chessboard.getPiece(7, 0).isFlaggedAsHavingAlreadyMoved()) :
-                        "There should be a black rook in (7,0) which has never moved before";
-                assert chessboard.getPiece(7, 7).getName().equals(PieceNames.ROOK) &&
-                        chessboard.getPiece(7, 7).getColor().equals(PlayerColor.WHITE) &&
-                        !(chessboard.getPiece(7, 7).isFlaggedAsHavingAlreadyMoved()) :
-                        "There should be black rook in (7,7) which has never moved before";
+                        !(chessboard.getPiece(0, 7).isFlaggedAsHavingAlreadyMoved());
+                if (!expectedBlackRookh8Status) {
+                    throw new RuntimeException("There should be a black rook in h8 which has never moved before");
+                }
+                boolean expectedWhiteRooka1Status =
+                        chessboard.getPiece(7, 0).getName().equals(PieceNames.ROOK) &&
+                                chessboard.getPiece(7, 0).getColor().equals(PlayerColor.WHITE) &&
+                                !(chessboard.getPiece(7, 0).isFlaggedAsHavingAlreadyMoved());
+                if (!expectedWhiteRooka1Status) {
+                    throw new RuntimeException("There should be a white rook in a1 which has never moved before");
+                }
+                boolean expectedWhiteRookh1Status =
+                        chessboard.getPiece(7, 7).getName().equals(PieceNames.ROOK) &&
+                                chessboard.getPiece(7, 7).getColor().equals(PlayerColor.WHITE) &&
+                                !(chessboard.getPiece(7, 7).isFlaggedAsHavingAlreadyMoved());
+                if (!expectedWhiteRookh1Status) {
+                    throw new RuntimeException("There should be a white rook in h1 which has never moved before");
+                }
                 chessboard.setBlackKingsideCastlingPossibleFromFEN(true);
                 chessboard.setBlackQueensideCastlingPossibleFromFEN(true);
                 chessboard.setWhiteKingsideCastlingPossibleFromFEN(true);
                 chessboard.setWhiteQueensideCastlingPossibleFromFEN(true);
                 break;
             default:
-                throw new RuntimeException("Unexpected castling rights FEN string: " + trimmedCastlingRights);
+                throw new IllegalArgumentException("Unexpected castling rights FEN string: " + trimmedCastlingRights);
         }
-        log.trace("Computing en passant capture position from FEN - aka skipped position for Black.");
+        log.trace("Computing en passant capture position from FEN - aka skipped position.");
         if (!(fenSections[3].equals("-"))) {
             Position lastMoveWhiteFromPosition;
             Position lastMoveWhiteToPosition;
@@ -326,6 +380,9 @@ public class ChessGame {
                     fenSections[3].equals("d6") || fenSections[3].equals("e6") || fenSections[3].equals("f6") ||
                     fenSections[3].equals("g6") || fenSections[3].equals("h6")) {
                 log.trace("About to set the pawn skipped position for Black to {}", fenSections[3]);
+                if(chessboard.getCurrentPlayerColor().equals(PlayerColor.BLACK)) {
+                    throw new IllegalArgumentException("Move must be to white now.");
+                }
                 chessboard.setPawnSkippedPosition(PlayerColor.BLACK, fromAlgebraicToPosition(fenSections[3]));
                 lastMoveBlackFromPosition = (new Position(chessboard.
                         getPawnSkippedPosition(PlayerColor.BLACK).getRow() - 1,
@@ -340,6 +397,9 @@ public class ChessGame {
                         fenSections[3].equals("d3") || fenSections[3].equals("e3") || fenSections[3].equals("f3") ||
                         fenSections[3].equals("g3") || fenSections[3].equals("h3")) {
                     log.trace("About to set the pawn skipped position for White to {}", fenSections[3]);
+                    if(chessboard.getCurrentPlayerColor().equals(PlayerColor.WHITE)) {
+                        throw new IllegalArgumentException("Move must be to black now.");
+                    }
                     chessboard.setPawnSkippedPosition(PlayerColor.WHITE, fromAlgebraicToPosition(fenSections[3]));
                     lastMoveWhiteFromPosition = (new Position(chessboard.
                             getPawnSkippedPosition(PlayerColor.WHITE).getRow() + 1,
@@ -618,6 +678,7 @@ public class ChessGame {
         assert fenSection.length() == 1 : "Castle rights should be one char long in this case";
         switch (fenSection) {
             case "-" -> {
+                log.info("This case is independent from a king or a rook having already moved.");
                 chessboard.setBlackQueensideCastlingPossibleFromFEN(false);
                 chessboard.setBlackKingsideCastlingPossibleFromFEN(false);
                 chessboard.setWhiteKingsideCastlingPossibleFromFEN(false);
@@ -709,13 +770,16 @@ public class ChessGame {
                             chessboard.setBlackKingPosition(new Position(row, col));
                             if (!(row == 0 && col == 4)) {
                                 king.setFlaggedAsHavingAlreadyMoved(true);
-                                log.debug("Black King is flagged as having moved because it is not e8.");
-                            }
-                        } else {
+                                log.error("Black King is flagged as having moved because it is not on e8.");
+                                assert !chessboard.isBlackKingsideCastlingPossibleFromFEN() &&
+                                        !chessboard.isBlackQueensideCastlingPossibleFromFEN() : "Black cannot castle.";
+                            }                        } else {
                             chessboard.setWhiteKingPosition(new Position(row, col));
                             if (!(row == 7 && col == 4)) {
                                 king.setFlaggedAsHavingAlreadyMoved(true);
-                                log.debug("White King is flagged as having moved because it is not on e1.");
+                                log.error("White King is flagged as having moved because it is not on e1.");
+                                assert !chessboard.isWhiteKingsideCastlingPossibleFromFEN() &&
+                                        !chessboard.isWhiteQueensideCastlingPossibleFromFEN() : "White cannot castle.";
                             }
                         }
                     }

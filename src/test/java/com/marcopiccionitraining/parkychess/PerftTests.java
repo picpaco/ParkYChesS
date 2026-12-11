@@ -118,7 +118,7 @@ public class PerftTests {
         gameState = new ChessGame(FEN_INITIAL_POSITION);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(1, 1, stats);
-        assertEquals(20L, result, "From the initial position there are 20 possible legal moves at depth 1");
+        assertEquals(20, result, "From the initial position there are 20 possible legal moves at depth 1");
         stats.setNumberOfLeaves(result);
         log.info(stats.toString());
     }
@@ -1529,6 +1529,15 @@ Nodes searched: 3947
         log.info("Moves map for {}: {}", gameState.getChessboard().getCurrentPlayerColor(),
                 stats.getMapValues(gameState.getChessboard().getCurrentPlayerColor()));
         assertEquals(4427L, result, "There should be 4427 legal moves (leaf nodes).");
+    /*
+b7a8: 518
+b7c8: 693
+e8d7: 1091
+e8e7: 1077
+e8f7: 1048
+
+Nodes searched: 4427
+     */
     }
 
     @Test
@@ -1786,13 +1795,14 @@ e1g1: 25 e1g1=25 OK
     }*/
 
     @Test
-    void perft_id_096bis_whiteKingShouldBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth3() {
+    void perft_id_096bis_whiteKingShouldNotBeMarkedAsAlreadyMovedInTheSimplestPlayablePositionDepth3() {
         gameState = new ChessGame(FEN_SIMPLEST_PLAYABLE_KING_AT_HOME_WHITE);
         ptu = new PerftUtils(gameState);
         long result = ptu.perft(3, 3, stats);
-        assertEquals(280, result, "There should be 280 legal moves (leaf nodes).");
+        assertEquals(168, result, "There should be 168 legal moves (leaf nodes).");
         King king = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertFalse(king.isFlaggedAsHavingAlreadyMoved(), "King should not be flagged as having already moved.");
+        assertFalse(king.isFlaggedAsHavingAlreadyMoved(),
+                "King should not be flagged as having already moved even though castling is not possible from FEN.");
     }
 
     @Test

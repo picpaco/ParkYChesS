@@ -22,15 +22,17 @@ import java.util.Objects;
 
     @Override
     public boolean execute (@NonNull Board chessboard) {
-        log.error("Executing standard move {}{}{}.", chessboard.getPiece(getFrom()),getFrom(), getTo());
+        log.error("Executing standard move {}{}.", getFrom(), getTo());
         assert !(chessboard.isEmpty(getFrom())) : "There must be a piece on " + getFrom();
         boolean isCaptureOrPawnMove = false;
         Piece pieceThatMoves = chessboard.getPiece(getFrom());
         log.error("Piece that moves is {}", pieceThatMoves);
         pieceThatMoves.setFlaggedAsHavingAlreadyMoved(true);
         if (!(chessboard.isEmpty(getTo()))) {
-            setCapturedPiece (chessboard.getPiece(getTo()));
+            setCapturedPiece(chessboard.getPiece(getTo()));
             chessboard.setCapturedPiece(getCapturedPiece());
+            assert getCapturedPiece().equals(chessboard.getPiece(getTo())) :
+            "The captured piece stored in this move is not the same as the one stored in the chessboard.";
             assert !((getCapturedPiece().getColor()).equals(pieceThatMoves.getColor())) :
                     "" + chessboard.getPiece(getFrom()) + getFrom() + getTo() +
                     " is a pseudolegal move: there should not be the friendly piece " +
@@ -86,7 +88,7 @@ import java.util.Objects;
             }
         }
         log.debug("Piece has already moved? {}", pieceThatMoves.isFlaggedAsHavingAlreadyMoved());
-        log.error("Chessboard after executing {}: {}", this, chessboard);
+        log.debug("Chessboard after executing {}: {}", this, chessboard);
         log.debug ("Just executed {}.", this);
         log.debug("{} should be empty: {}. On {} there should be a {}.",
                 getFrom(), chessboard.isEmpty(getFrom()), getTo(), chessboard.getPiece(getTo()));
@@ -96,7 +98,7 @@ import java.util.Objects;
     @Override
     public void undo (@NonNull Board chessboard, @NonNull LocalGameState localGameState) {
         log.error("Undoing standard move {}{}", getFrom(), getTo());
-        assert !(chessboard.isEmpty(getTo())) : "The moved capturingPiece must exist at 'to' position " + getTo();
+        assert !(chessboard.isEmpty(getTo())) : "The capturingPiece must exist at 'to' position " + getTo();
         assert chessboard.isEmpty(getFrom()) : "Position " + getFrom() + " should be empty.";
         chessboard.setLastExecutedMove(localGameState.getLastExecutedMove());
         chessboard.setCurrentPlayerColor(localGameState.getCurrentPlayerColor());
@@ -108,7 +110,7 @@ import java.util.Objects;
         Piece capturingPiece = localGameState.getChessboard().getPiece(getTo());
         log.debug("Is from position {} empty? {}", getFrom(), chessboard.isEmpty(getFrom()));
         chessboard.setPiece(capturingPiece, getFrom());
-        log.debug("Just set {} back to {}.", capturingPiece, getFrom());
+        log.error("Just set {} back to {}.", capturingPiece, getFrom());
         if (capturingPiece.getName().equals(PieceNames.KING)) {
             if (capturingPiece.getColor().equals(PlayerColor.WHITE)) {
                 //chessboard.setWhiteKingPosition(localGameState.getChessboard().getKingPosition(PlayerColor.WHITE));
@@ -143,14 +145,14 @@ import java.util.Objects;
                 }
             }
         }
-        log.debug("The 'to' position {} should be empty now,", getTo());
+//        assert chessboard.isEmpty(getTo()) : "The 'to' position {} should be empty now.";
         if (getCapturedPiece() != null) {
             chessboard.setPiece(getCapturedPiece(), getTo());
-            log.debug("Just set captured capturingPiece {} back to {}.", getCapturedPiece(), getTo());
-            chessboard.setCapturedPiece(null);
+            log.error("Just set captured piece {} back to {}.", getCapturedPiece(), getTo());
+            chessboard.setCapturedPiece(localGameState.getCapturedPiece());
         } else {
-            chessboard.setEmpty(getTo());
-            log.debug("Just set {} to empty.", getTo());
+        chessboard.setEmpty(getTo());
+        log.error("Just set {} to empty.", getTo());
         }
         log.error("Chessboard after undoing {}: {}", this, chessboard);
     }

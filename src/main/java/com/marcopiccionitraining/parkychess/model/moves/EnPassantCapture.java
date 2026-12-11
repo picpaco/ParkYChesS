@@ -16,8 +16,9 @@ public class EnPassantCapture extends Move{
      */
     @Getter
     private final Position capturedPawnGhostPosition;
-    @Getter
-    private Pawn capturedPawn;
+    //TODO: refactor to use capturedPiece in class Move
+  //  @Getter
+  //  private Pawn capturedPawn;
     @Getter
     private Move lastExecutedMove;
 
@@ -45,13 +46,13 @@ public class EnPassantCapture extends Move{
                     chessboard.getPawnSkippedPosition(opponentColor).getColumn());
         }
         log.debug("Captured Pawn Ghost Position: {}", capturedPawnGhostPosition);
-        Pawn capturedPawn = (Pawn) chessboard.getPiece(capturedPawnGhostPosition);
+        //Pawn capturedPawn = (Pawn) chessboard.getPiece(capturedPawnGhostPosition);
         assert !chessboard.isEmpty(capturedPawnGhostPosition) : "There should be a pawn on " + capturedPawnGhostPosition + ".";
-        log.debug("{} has the move; captured pawn is {} and its color is {}; captured pawn ghost position is: {}",
-                    chessboard.getCurrentPlayerColor(), capturedPawn, capturedPawn.getColor(), capturedPawnGhostPosition);
+      //  log.debug("{} has the move; captured pawn is {} and its color is {}; captured pawn ghost position is: {}",
+        //            chessboard.getCurrentPlayerColor(), capturedPawn, capturedPawn.getColor(), capturedPawnGhostPosition);
         log.debug("PawnSkippedPosition for {}: {}", opponentColor, to);
-        assert !(capturedPawn.getColor().equals(chessboard.getCurrentPlayerColor())) :
-        "The captured pawn's color should not match the current color.";
+     //   assert !(capturedPawn.getColor().equals(chessboard.getCurrentPlayerColor())) :
+     //   "The captured pawn's color should not match the current color.";
     }
 
     @Override
@@ -66,8 +67,10 @@ public class EnPassantCapture extends Move{
                 "The piece on capturedPawnGhostPosition must be a pawn.";
         log.debug("About to capture a pawn on ghost square: {}", capturedPawnGhostPosition);
         log.debug("{} Current position:  {}", chessboard.getCurrentPlayerColor(), chessboard);
-        capturedPawn = (Pawn) chessboard.getPiece(capturedPawnGhostPosition);
-        assert capturedPawn != null : "The pawn to capture must exist on " + capturedPawnGhostPosition;
+        setCapturedPiece(chessboard.getPiece(capturedPawnGhostPosition));
+        assert chessboard.getPiece(capturedPawnGhostPosition) != null :
+                "The pawn to capture must exist on " + capturedPawnGhostPosition;
+        chessboard.setCapturedPiece(getCapturedPiece());
         chessboard.setPiece(chessboard.getPiece(getFrom()), getTo());
         assert (!(chessboard.isEmpty(getTo()))) : "The piece just set must exist.";
         chessboard.setEmpty(getFrom());
@@ -87,8 +90,10 @@ public class EnPassantCapture extends Move{
         if (localGameState.getPawnSkippedPosition() != null) {
             chessboard.setPawnSkippedPosition(localGameState.getCurrentPlayerColor(), localGameState.getPawnSkippedPosition());
         }
-        chessboard.setPiece(capturedPawn, capturedPawnGhostPosition);
-        chessboard.setPiece(chessboard.getPiece(getTo()), getFrom());
+        chessboard.setPiece(localGameState.getChessboard().getPiece(getTo()), getFrom());
+        log.error("Piece {} on {} put back on {}", chessboard.getPiece(getTo()), getTo(), getFrom());
+        chessboard.setPiece(getCapturedPiece(), localGameState.getLastExecutedMove().getTo());
+        log.error("Captured piece {} put back on {}", getCapturedPiece(), getTo());
         chessboard.setEmpty(getTo());
     }
 

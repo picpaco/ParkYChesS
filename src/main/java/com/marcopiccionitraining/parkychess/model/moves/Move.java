@@ -25,17 +25,44 @@ public abstract class Move implements Command {
     @Getter @Setter
     private Piece capturedPiece;
 
-    public boolean isLegal (@NonNull Board chessboard) {
-        log.debug("Checking if move {} is legal for {}:", this, chessboard.getCurrentPlayerColor());
-        assert chessboard.getPiece(from) != null : "There must be a piece on the from square " + from;
+    public boolean old_IsLegal (@NonNull Board chessboard) {
+        //     assert (chessboard.getPiece(from).getColor()).equals(chessboard.getCurrentPlayerColor()) :
+        //           "The color of the piece embedded by this move (" + chessboard.getPiece(from).getColor() +
+        //                 ") has to be equal to the current player color (" + chessboard.getCurrentPlayerColor() + ").";
+        assert !(chessboard.isEmpty(from)) : "There must be a piece on the 'from' square " + from;
+        //  PlayerColor opponentColor = PlayerColor.getOpponentColor(chessboard.getCurrentPlayerColor());
+        log.error("Checking if move {} is legal for {}:", this, chessboard.getCurrentPlayerColor());
         LocalGameState localGameState = new LocalGameState(chessboard);
         execute(chessboard);
-        assert !(chessboard.isEmpty(getTo())) : "There should be a piece on the 'to' square " + to;
-        Piece pieceMoved = chessboard.getPiece(to);
+        assert !(chessboard.isEmpty(to)) : "There should be a piece on the 'to' square " + to;
+        if (chessboard.isPlayerInCheck(chessboard.getPiece(getTo()).getColor())) {
+            log.error("Player {} is in check.", chessboard.getPiece(getTo()).getColor());
+            undo(chessboard, localGameState);
+            return false;
+        }
+    return true;
+    }
+
+    public boolean isLegal (@NonNull Board chessboard) {
+        //     assert (chessboard.getPiece(from).getColor()).equals(chessboard.getCurrentPlayerColor()) :
+        //           "The color of the piece embedded by this move (" + chessboard.getPiece(from).getColor() +
+        //                 ") has to be equal to the current player color (" + chessboard.getCurrentPlayerColor() + ").";
+        assert !(chessboard.isEmpty(from)) : "There must be a piece on the 'from' square " + from;
+        //  PlayerColor opponentColor = PlayerColor.getOpponentColor(chessboard.getCurrentPlayerColor());
+        log.error("Checking if move {} is legal for {}:", this, chessboard.getCurrentPlayerColor());
+        LocalGameState localGameState = new LocalGameState(chessboard);
+        execute(chessboard);
+        assert !(chessboard.isEmpty(to)) : "There should be a piece on the 'to' square " + to;
+        if(chessboard.isPlayerInCheck(chessboard.getPiece(getTo()).getColor())) {
+            log.error("Player {} is in check.", chessboard.getPiece(getTo()).getColor());
+            undo (chessboard, localGameState);
+            return false;
+        }
+      /*  Piece pieceMoved = chessboard.getPiece(to);
         PlayerColor opponentColor = PlayerColor.getOpponentColor(pieceMoved.getColor());
         log.debug("Opponent's color: {}", opponentColor);
         List<Position> opponentPiecesPositions = chessboard.getPiecesPositionsForColor(opponentColor);
-        log.debug("@#$Current player color: {}", chessboard.getCurrentPlayerColor());
+        log.debug("Current player color: {}", chessboard.getCurrentPlayerColor());
         for (Position opponentPiecePosition : opponentPiecesPositions) {
             Piece opponentPiece = chessboard.getPiece(opponentPiecePosition);
             log.debug("Opponent piece: {}", opponentPiece);
@@ -43,12 +70,14 @@ public abstract class Move implements Command {
                     chessboard.getCurrentPlayerColor(), chessboard)) {
                 undo (chessboard, localGameState);
                 return false;
-            }
-        }
-        log.trace("Invoking undo dynamically (in one of the descendants)");
+            }*/
+          //  undo (chessboard, localGameState);
+       // }
+      //  log.trace("Invoking undo dynamically (in one of the descendants)");
         undo (chessboard, localGameState);
         assert !(chessboard.isEmpty(from)) : "The 'from' square of " + name + " should not be empty.";
-        log.error("Move {} undone.", this);
+        log.debug("Move {} undone.", this);
+        log.error("Player {} is not in check.", chessboard.getCurrentPlayerColor());
         return true;
      //       if (!(chessboard.isEmpty(opponentPiecePosition))) {
        //         if (!((opponentPiece.getColor()).equals((chessboard.getPiece(from)).getColor()))) {

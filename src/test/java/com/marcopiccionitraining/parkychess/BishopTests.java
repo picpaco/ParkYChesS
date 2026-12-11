@@ -38,8 +38,7 @@ public class BishopTests {
 
     @Test
     void blackBishopAtC8CannotMoveAtStartingPosition() {
-        ChessGame gameState = new ChessGame(FEN_INITIAL_POSITION);
-        gameState.getChessboard().setCurrentPlayerColor(PlayerColor.BLACK);
+        ChessGame gameState = new ChessGame(FEN_INITIAL_POSITION_NA3);
         assertTrue(gameState.getLegalMovesForPieceAtPosition(new Position(0, 2)).isEmpty(),
                 "The bishop should not have legal moves in its position.");
     }

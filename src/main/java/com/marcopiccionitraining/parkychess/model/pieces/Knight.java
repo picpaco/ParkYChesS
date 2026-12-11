@@ -30,6 +30,7 @@ public class Knight extends Piece {
             if (!(pieceFound.getColor().equals(chessboard.getPiece(from).getColor()))) {
                 moves.add(new StandardMove(from, to));
             }
+            log.error("@@@Knight {} possible moves: {}", this, moves);
         }
         log.debug("PseudoLegalMoves for Knight: {}", moves);
         return moves;

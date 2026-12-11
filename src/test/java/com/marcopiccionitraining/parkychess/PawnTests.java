@@ -117,19 +117,13 @@ public class PawnTests {
     @Test
     void blackPawns_E5_G5_WhitePawnF5_Ep_Right() {
         ChessGame gameState = new ChessGame(FEN_THREE_PAWNS_ONE_EN_PASSANT_POSITION_BASIC);
-        Board chessboard = gameState.getChessboard();
-        Position whitePawnF5 = new Position(3, 5);
-        Position whitePawnF6 = new Position(2, 5);
-        Position whitePawnG6 = new Position(2, 6);
-        assertEquals(2, gameState.getLegalMovesForPieceAtPosition(whitePawnF5).size());
-        Collection<Move> whitePawnLegalMoves = new ArrayList<>();
-        whitePawnLegalMoves.add(new StandardMove(whitePawnF5, whitePawnF6));
-        whitePawnLegalMoves.add(new EnPassantCapture(whitePawnF5, whitePawnG6, chessboard));
-        Collection<Move> computedPawnMoves = gameState.getLegalMovesForPieceAtPosition(whitePawnF5);
-        assertTrue(whitePawnLegalMoves.size() == computedPawnMoves.size() &&
-                whitePawnLegalMoves.containsAll(computedPawnMoves) &&
-                computedPawnMoves.containsAll(whitePawnLegalMoves), "The expected list of moves: "
-                + whitePawnLegalMoves + " does not match the produced one: " + computedPawnMoves);
+        Position f5 = new Position(3, 5);
+        Position f6 = new Position(2, 5);
+        Position g6 = new Position(2, 6);
+        Collection<Move> computedPawnMoves = gameState.getLegalMovesForPieceAtPosition(f5);
+        assertEquals(2, computedPawnMoves.size(), "There should be 2 legal moves for the Pf5.");
+        assertTrue(computedPawnMoves.contains(new StandardMove(f5, f6)),"computed moves must contain Pf5f6.");
+        assertTrue(computedPawnMoves.contains(new EnPassantCapture(f5, g6, gameState.getChessboard())),"computed moves must contain Pf5g6.");
     }
 
     @Test

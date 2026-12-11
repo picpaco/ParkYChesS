@@ -342,29 +342,31 @@ public class Board {
     }
 
     /**
-     * @param currentPlayerColor is the color of the player who must play the next move.
-     * @return true if currentPlayerColor's king is in check.
+     * @param playerColor is the color of the player who has just played.
+     * @return true if player color's king is in check.
      */
-    public boolean isPlayerInCheck(PlayerColor currentPlayerColor) {
+    public boolean isPlayerInCheck(PlayerColor playerColor) {
+        log.error("Executing isPlayerInCheck({})", playerColor);
         checkerPieces.clear();
-        PlayerColor opponentColor = PlayerColor.getOpponentColor(currentPlayerColor);
+        PlayerColor opponentColor = PlayerColor.getOpponentColor(playerColor);
         List<Position> enemyPiecesPositions = getPiecesPositionsForColor(opponentColor);
-        log.debug("{} (enemy) pieces positions: {}", opponentColor, enemyPiecesPositions);
+        log.error("{} (enemy) pieces positions: {}", opponentColor, enemyPiecesPositions);
         for (Position pos : enemyPiecesPositions) {
             Piece enemyPiece = getPiece(pos);
-            if (enemyPiece.canCaptureOpponentKing(pos, currentPlayerColor, this)){
+            if (enemyPiece.canCaptureOpponentKing(pos, playerColor, this)){
                 log.debug("{} {} on {} can capture {} king.", opponentColor,
-                        enemyPiece.getName(), pos, currentPlayerColor);
+                        enemyPiece.getName(), pos, playerColor);
                 checkerPieces.add(enemyPiece);
-                log.debug("{}'s king is in check. Checker: {}", currentPlayerColor, checkerPieces);
+                log.debug("{}'s king is in check. Checker: {}", playerColor, checkerPieces);
                 if (checkerPieces.size() > 1) {
-                    log.debug("{}'s king is in double check. Checker: {}", currentPlayerColor, checkerPieces);
+                    log.debug("{}'s king is in double check. Checker: {}", playerColor, checkerPieces);
                     log.info("Position: {}", this);
                 }
             } else {
-                log.debug("{} king is not in check.", currentPlayerColor);
+                log.debug("{} king is not in check.", playerColor);
             }
         }
+        log.error("Is current player {} in check? {}", playerColor, !checkerPieces.isEmpty());
         return !checkerPieces.isEmpty();
     }
 

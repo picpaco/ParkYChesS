@@ -543,12 +543,10 @@ public class KingTests {
     @Test
     void whitePawnPartiallyPinnedNoEnPassantCapture() {
         ChessGame gameState = new ChessGame(FEN_WHITE_PAWN_PINNED_NO_EN_PASSANT);
-        log.debug("No en-passant capture because white pawn is pinned: {}", gameState.getChessboard().toString());
+        log.error("No en-passant capture because white pawn is pinned: {}", gameState.getChessboard().toString());
         List<Move> whitePawnLegalMoves = new ArrayList<>();
         Position whitePawnPosition = new Position(3, 3);
         whitePawnLegalMoves.add(new StandardMove(whitePawnPosition, new Position(2, 3)));
-        //Issue 1: it does not count d5c6ep as pseudolegal move.
-        //Issue 2: it does not count d5d6 as legal move.
         List<Move> computedPawnMoves = gameState.getLegalMovesForPieceAtPosition(whitePawnPosition);
         assertTrue(whitePawnLegalMoves.size() == computedPawnMoves.size() &&
                 whitePawnLegalMoves.containsAll(computedPawnMoves) &&
@@ -615,23 +613,23 @@ public class KingTests {
     @Test
     void losingCastleRights_0b_BlackMovesDepth5() {
         ChessGame gameState = new ChessGame(FEN_NO_CHECK_LOST_CASTLE_RIGHTS_0B);
-        log.error("@#$The chessboard after gameState initialization: {}",gameState.getChessboard());
+        log.error("The chessboard after gameState initialization: {}",gameState.getChessboard());
         assertEquals(new Position(0,4), gameState.getChessboard().getKingPosition(PlayerColor.BLACK));
         King king = (King) gameState.getChessboard().getPiece(new Position(0, 4));
         assertFalse(king.isFlaggedAsHavingAlreadyMoved(), "Black king should not be flagged as already moved");
         StandardMove move_1 = new StandardMove(new Position(0, 4), new Position(0, 5));
         if (move_1.isLegal(gameState.getChessboard())) {
             move_1.execute(gameState.getChessboard());
-            log.error("@#$I have just executed move 1: {}.", move_1);
+            log.error("I have just executed move 1: {}.", move_1);
             assertTrue(king.isFlaggedAsHavingAlreadyMoved(), "Black king should be flagged as already moved");            log.debug(gameState.getChessboard().toString());
             gameState.getChessboard().switchCurrentPlayerColor();
         } else {
-            log.error("@#$Move 1 {} is not legal.", move_1);
+            log.error("Move 1 {} is not legal.", move_1);
         }
         StandardMove move_2 = new StandardMove(new Position(6, 2), new Position(5, 2));
         if (move_2.isLegal(gameState.getChessboard())) {
             move_2.execute(gameState.getChessboard());
-            log.error("@#$I have just executed move 2: {}.", move_2);
+            log.error("I have just executed move 2: {}.", move_2);
             assertTrue(king.isFlaggedAsHavingAlreadyMoved(), "Black king should be flagged as already moved");            log.debug(gameState.getChessboard().toString());
             gameState.getChessboard().switchCurrentPlayerColor();
         } else {

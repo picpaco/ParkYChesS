@@ -178,22 +178,23 @@ public class Pawn extends Piece {
 
     @Override
     public boolean canCaptureOpponentKing (@NonNull Position from,
-                                           @NonNull PlayerColor opponentPlayerColor,
+                                           @NonNull PlayerColor opponentColor,
                                            @NonNull Board chessboard) {
+      //  assert chessboard.getPiece(from) == null || chessboard.getPiece(from).getName().equals(PieceNames.PAWN) :
+      //      "If there is a piece on " + from + ", it must be a pawn.";
+        assert chessboard.getPiece(from).getName().equals(PieceNames.PAWN) :
+                "The piece on " + from + " must be a pawn.";
         assert isPawnDirectionCorrect() : "Pawn direction is not correct.";
-        assert chessboard.getPiece(from) == null || chessboard.getPiece(from).getName().equals(PieceNames.PAWN) :
-            "If there is a piece on " + from + ", it must be a pawn.";
         log.trace("Pawn on {}: {}", from,chessboard.getPiece(from));
         Collection<Position> capturePositions = getPawnCapturePseudoLegalPositions (from, chessboard.getPiece(from).getColor());
         for (Position capturePosition : capturePositions) {
             if (chessboard.isEmpty(capturePosition)) {
                 continue;
             }
-            if (chessboard.getPiece(capturePosition).getColor().equals(chessboard.getPiece(from).getColor())) {
+            if (chessboard.getPiece(capturePosition).getColor().equals(getColor())) {
                 continue;
             }
-            Move captureMove = new StandardMove(from, capturePosition);
-            if (chessboard.getPiece(captureMove.getTo()).getName().equals(PieceNames.KING)) {
+            if (chessboard.getPiece(capturePosition).getName().equals(PieceNames.KING)) {
                 return true;
             }
         }

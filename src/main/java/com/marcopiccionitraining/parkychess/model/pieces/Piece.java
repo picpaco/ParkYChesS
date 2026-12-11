@@ -54,28 +54,38 @@ public abstract class Piece {
      */
     public abstract List<Move> getPseudoLegalMoves(@NonNull Position from, @NonNull Board chessboard);
 
-    public boolean canCaptureOpponentKing(@NonNull Position from,
-                                          @NonNull PlayerColor opponentKingColor,
+    //TODO: FIXME for slider pieces and knight
+    /**
+     * Used to check if a(n enemy) piece can capture the opposite player color's king.
+     * @param from (enemy) piece's position.
+     * @param opponentColor opposite player color.
+     * @param chessboard chessboard.
+     * @return true if the (enemy) piece can capture the opposite player king.
+     */
+    public boolean canCaptureOpponentKing(@NonNull Position from
+,                                          @NonNull PlayerColor opponentColor,
                                           @NonNull Board chessboard) {
-        assert !(opponentKingColor.equals(getColor())) : "Opponent king's color (" + opponentKingColor +
+        assert !(opponentColor.equals(getColor())) : "Opponent king's color (" + opponentColor +
                 ") in the argument should not be the same as this piece's color: " + getColor();
-        log.error("On {} there is a {}", from, chessboard.getPiece(from));
+        log.error("On {} there is a {}. Does any of its moves 'capture' the opponent's king?",
+                from, chessboard.getPiece(from));
         List<Move> piecePseudolegalMoves = getPseudoLegalMoves(from, chessboard);
-        log.error("pseudolegal moves (used to check if {} can capture opponent's king): {}",
-                chessboard.getPiece(from), piecePseudolegalMoves);
+        log.error("pseudolegal moves (used instead of legal moves to speed-up checking " +
+                "if any of the enemy pieces can capture the opponent's king): {}", piecePseudolegalMoves);
         for (Move move : piecePseudolegalMoves) {
             if (!(chessboard.isEmpty(move.getTo()))) {
                 Piece targetPiece = chessboard.getPiece(move.getTo());
-                assert !(targetPiece.getColor().equals(getColor())) :
-                        "Piece at 'to' position must be of opposite color with respect to piece at from position";
-                if (targetPiece.getName().equals(PieceNames.KING)) {
-                    log.error("Piece {}{} can capture {}'s king in {}", chessboard.getPiece(from),from,
-                            opponentKingColor, move.getTo());
-                    return true;
+                if (!(targetPiece.getColor().equals(getColor()))) {
+                    log.error("Piece at 'to' position must be of opposite color with respect to piece at from position");
+                    if (targetPiece.getName().equals(PieceNames.KING)) {
+                        log.error("Piece {}{} can capture {}'s king in {}", chessboard.getPiece(from), from,
+                                opponentColor, move.getTo());
+                        return true;
+                    }
                 }
             }
         }
-        log.error("Can {} capture opponent's {} king? NO", chessboard.getPiece(from), opponentKingColor);
+        log.error("Can {} capture opponent's {} king? NO", chessboard.getPiece(from), opponentColor);
         return false;
     }
 

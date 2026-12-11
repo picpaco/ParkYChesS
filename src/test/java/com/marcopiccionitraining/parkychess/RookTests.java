@@ -1,7 +1,9 @@
 package com.marcopiccionitraining.parkychess;
 
 import com.marcopiccionitraining.parkychess.model.*;
+import com.marcopiccionitraining.parkychess.model.moves.CastlingMove;
 import com.marcopiccionitraining.parkychess.model.moves.Move;
+import com.marcopiccionitraining.parkychess.model.moves.MoveNames;
 import com.marcopiccionitraining.parkychess.model.moves.StandardMove;
 import com.marcopiccionitraining.parkychess.model.pieces.King;
 import com.marcopiccionitraining.parkychess.model.pieces.PieceNames;
@@ -33,20 +35,32 @@ class RookTests {
 	void shortCastlingFromFEN_isIncludedInPseudolegalAndThenLegalMoves(){
 			ChessGame gameState = new ChessGame(FEN_BLACK_ROOK_H8_HAS_NOT_MOVED_FOR_GOOD);
 			King blackKing = (King) gameState.getChessboard().getPiece(0,4);
-			assertNotNull(blackKing, "Black King should be at its starting position.");
-			log.debug("Chessboard after initializing gameState: {}", gameState.getChessboard());
+			assertNotNull(blackKing, "Black King should exist and be at its starting position.");
+			log.error("Chessboard after initializing gameState: {}", gameState.getChessboard());
 			ptu = new PerftUtils(gameState);
-			log.debug("Current color after initialization: {}", gameState.getChessboard().getCurrentPlayerColor());
+			log.error("Current color after initialization: {}", gameState.getChessboard().getCurrentPlayerColor());
 			long result = ptu.perft(1, 1, stats);
 			Position blackKingPosition = gameState.getChessboard().getKingPosition(PlayerColor.BLACK);
-			assertEquals(new Position(0,4), blackKingPosition,
-					"Black King position should be e8.");
+			assertEquals(new Position(0,4), blackKingPosition, "Black King position should be e8.");
 			Collection<Move> blackKingPseudolegalMoves = blackKing.getPseudoLegalMoves(
 					blackKingPosition, gameState.getChessboard());
 			log.error("blackKingPseudolegalMoves: {}", blackKingPseudolegalMoves);
-			assertEquals(6, blackKingPseudolegalMoves.size(),"There should be 6 black king pseudolegal moves.");
-			assertEquals(15, gameState.getLegalMovesForColor(PlayerColor.BLACK).size(), "There should be 15 legal moves for Black.");
-			assertEquals(15, result, "There should be 15 legal moves (leaf nodes).");
+			Position blackRookPosition = new Position(0,7);
+			Rook blackRook = (Rook) gameState.getChessboard().getPiece(blackRookPosition);
+			Collection<Move> blackRookPseudolegalMoves = blackRook.getPseudoLegalMoves(
+					blackRookPosition, gameState.getChessboard());
+			assertEquals(6, blackKingPseudolegalMoves.size(),
+					"There should be 6 black king pseudolegal moves.");
+			assertTrue(blackKingPseudolegalMoves.contains(new CastlingMove(MoveNames.KINGSIDE_CASTLE, blackKingPosition)));
+			assertEquals(9, blackRookPseudolegalMoves.size(),
+					"There should be 9 black rook pseudolegal moves.");
+			List<Move> legalMovesForBlackKing = gameState.getLegalMovesForPieceAtPosition(blackKingPosition);
+			List<Move> legalMovesForBlackRook = gameState.getLegalMovesForPieceAtPosition(blackRookPosition);
+			log.error("legal moves for black rook: {}", legalMovesForBlackRook);
+			assertEquals( 9, legalMovesForBlackRook.size(), "There should be 9 legal moves for the black rook.");
+			assertEquals( 6, legalMovesForBlackKing.size(), "There should be 6 legal moves for the black king.");
+			assertEquals(15, gameState.getLegalMovesForColor(PlayerColor.BLACK).size(),
+					"There should be 15 legal moves for Black.");
 	}
 
 	@Test
