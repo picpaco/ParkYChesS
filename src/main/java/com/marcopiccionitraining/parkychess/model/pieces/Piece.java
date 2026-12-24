@@ -31,13 +31,14 @@ public abstract class Piece {
     private PieceNames name;
 
     @Getter @Setter
-    private boolean isFlaggedAsHavingAlreadyMoved;
+    private PieceStatus isFlaggedAsHavingAlreadyMoved;
 
     @Getter
     private final int pieceId;
 
     public Piece(@NonNull PlayerColor color) {
         this.color = color;
+        isFlaggedAsHavingAlreadyMoved = PieceStatus.UNKNOWN;
         pieceId = SequentialIdGenerator.getNextPieceId();
     }
 
@@ -67,8 +68,8 @@ public abstract class Piece {
                                           @NonNull Board chessboard) {
         assert !(opponentColor.equals(getColor())) : "Opponent king's color (" + opponentColor +
                 ") in the argument should not be the same as this piece's color: " + getColor();
-        log.error("On {} there is a {}. Does any of its moves 'capture' the opponent's king?",
-                from, chessboard.getPiece(from));
+        log.error("On {} there is a {} {}. Does any of its moves 'capture' the opponent's king?",
+                from, chessboard.getPiece(from).color, chessboard.getPiece(from).name);
         List<Move> piecePseudolegalMoves = getPseudoLegalMoves(from, chessboard);
         log.error("pseudolegal moves (used instead of legal moves to speed-up checking " +
                 "if any of the enemy pieces can capture the opponent's king): {}", piecePseudolegalMoves);
@@ -85,7 +86,7 @@ public abstract class Piece {
                 }
             }
         }
-        log.error("Can {} capture opponent's {} king? NO", chessboard.getPiece(from), opponentColor);
+        log.error("{} cannot capture opponent's {} king.", chessboard.getPiece(from), opponentColor);
         return false;
     }
 

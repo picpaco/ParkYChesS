@@ -1,5 +1,6 @@
-package com.marcopiccionitraining.parkychess.model;
+package com.marcopiccionitraining.parkychess.model.utils;
 
+import com.marcopiccionitraining.parkychess.model.PlayerColor;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Setter;

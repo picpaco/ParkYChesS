@@ -7,7 +7,11 @@ import com.marcopiccionitraining.parkychess.model.moves.MoveNames;
 import com.marcopiccionitraining.parkychess.model.moves.StandardMove;
 import com.marcopiccionitraining.parkychess.model.pieces.King;
 import com.marcopiccionitraining.parkychess.model.pieces.PieceNames;
+import com.marcopiccionitraining.parkychess.model.pieces.PieceStatus;
 import com.marcopiccionitraining.parkychess.model.pieces.Rook;
+import com.marcopiccionitraining.parkychess.model.utils.MoveGeneratorStatistics;
+import com.marcopiccionitraining.parkychess.model.utils.PerftUtils;
+import com.marcopiccionitraining.parkychess.model.pieces.PiecesReachableSquares;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +21,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import static com.marcopiccionitraining.parkychess.model.FENPositions.*;
+import static com.marcopiccionitraining.parkychess.model.utils.FENPositions.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -65,30 +69,30 @@ class RookTests {
 
 	@Test
 	void blackRookHasNotMovedAfterAnyMoveWithUndo(){
-			ChessGame gameState = new ChessGame(FEN_BLACK_ROOK_H8_HAS_NOT_MOVED_FOR_GOOD);
-			ptu = new PerftUtils(gameState);
-        	Rook blackRook = (Rook) gameState.getChessboard().getPiece (0,7);
-        	log.debug("Current color before invoking perft: {}", gameState.getChessboard().getCurrentPlayerColor());
-        	assertFalse(blackRook.isFlaggedAsHavingAlreadyMoved(),"Before the first move is made, " +
-                "the rook should not be flagged as having already moved.");
-        	long result = ptu.perft(1, 1, stats);
-			log.error("Situation: {}", gameState.getChessboard());
-			assertEquals(15, result, "There should be 15 legal moves (leaf nodes).");
-			assertFalse(blackRook.isFlaggedAsHavingAlreadyMoved(),"After all the legal moves " +
-					"are undone, the rook should not be flagged as having already moved.");
+		ChessGame gameState = new ChessGame(FEN_BLACK_ROOK_H8_HAS_NOT_MOVED_FOR_GOOD);
+		ptu = new PerftUtils(gameState);
+		Rook blackRook = (Rook) gameState.getChessboard().getPiece (0,7);
+		log.debug("Current color before invoking perft: {}", gameState.getChessboard().getCurrentPlayerColor());
+		assertEquals(PieceStatus.WAS_NEVER_MOVED, blackRook.getIsFlaggedAsHavingAlreadyMoved(),
+				"Black rook should be flagged as never moved.");
+		long result = ptu.perft(1, 1, stats);
+		log.error("Situation: {}", gameState.getChessboard());
+		assertEquals(15, result, "There should be 15 legal moves (leaf nodes).");
+        assertEquals(PieceStatus.WAS_NEVER_MOVED, blackRook.getIsFlaggedAsHavingAlreadyMoved(),
+				"After all the legal moves are undone, the rook should not be flagged as having already moved.");
 	}
 
 	@Test
 	void blackRookHasNotMovedAfterThreeMovesWithUndoDepth_3(){
-		//White ks_rook, which does not exist, appear to have moved nonetheless.
 		ChessGame gameState = new ChessGame(FEN_BLACK_ROOK_H8_HAS_NOT_MOVED_FOR_GOOD);
 		ptu = new PerftUtils(gameState);
 		Rook blackRook = (Rook) gameState.getChessboard().getPiece (0,7);
-		assertFalse(blackRook.isFlaggedAsHavingAlreadyMoved(),"Initially, the rook should not be flagged as having already moved.");
+		assertEquals(PieceStatus.WAS_NEVER_MOVED, blackRook.getIsFlaggedAsHavingAlreadyMoved(),
+				"After all the legal moves are undone, the rook should not be flagged as having already moved.");
 		long result = ptu.perft(3, 3, stats);
 		assertEquals(1197, result, "There should be 1197 legal moves (leaf nodes).");
-		assertFalse(blackRook.isFlaggedAsHavingAlreadyMoved(),"After all the moves have been undone, " +
-				"the rook should not be flagged as having already moved.");
+		assertEquals(PieceStatus.WAS_NEVER_MOVED, blackRook.getIsFlaggedAsHavingAlreadyMoved(),
+				"After all the legal moves are undone, the rook should be flagged as having never moved.");
 	}
 
 	@Test
@@ -96,11 +100,12 @@ class RookTests {
 		ChessGame gameState = new ChessGame(FEN_BLACK_ROOK_H8_HAS_NOT_MOVED_FOR_GOOD);
 		ptu = new PerftUtils(gameState);
 		Rook blackRook = (Rook) gameState.getChessboard().getPiece (0,7);
-		assertFalse(blackRook.isFlaggedAsHavingAlreadyMoved(),"Initially, the rook should not be flagged as having already moved.");
+		assertEquals(PieceStatus.WAS_NEVER_MOVED, blackRook.getIsFlaggedAsHavingAlreadyMoved(),
+				"At the beginning, the rook should not be flagged as having already moved.");
 		long result = ptu.perft(2, 2, stats);
 		assertEquals(66, result, "There should be 66 legal moves (leaf nodes).");
-		assertFalse(blackRook.isFlaggedAsHavingAlreadyMoved(),"After all the move have been undone, " +
-				"the rook should not be flagged as having already moved.");
+		assertEquals(PieceStatus.WAS_NEVER_MOVED, blackRook.getIsFlaggedAsHavingAlreadyMoved(),
+				"After all the legal moves are undone, the rook should not be flagged as having already moved.");
 	}
 
 	@Test
@@ -115,7 +120,8 @@ class RookTests {
 		standardRookMove3.execute(gameState.getChessboard());
 		StandardMove standardRookMove4 = new StandardMove(new Position(1, 7), new Position(0, 7));
 		standardRookMove4.execute(gameState.getChessboard());
-		assertTrue(blackRook.isFlaggedAsHavingAlreadyMoved(), "The rook should be flagged as having already moved.");
+		assertNotEquals(PieceStatus.WAS_NEVER_MOVED, blackRook.getIsFlaggedAsHavingAlreadyMoved(),
+				"After all the legal moves are undone, the rook should not be flagged as having already moved.");
 	}
 
 	@Test

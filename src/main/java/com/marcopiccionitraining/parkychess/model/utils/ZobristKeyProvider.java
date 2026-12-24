@@ -1,5 +1,7 @@
-package com.marcopiccionitraining.parkychess.model;
+package com.marcopiccionitraining.parkychess.model.utils;
 
+import com.marcopiccionitraining.parkychess.model.LocalGameState;
+import com.marcopiccionitraining.parkychess.model.PlayerColor;
 import com.marcopiccionitraining.parkychess.model.pieces.PieceNames;
 
 import java.security.SecureRandom;
@@ -54,7 +56,7 @@ public class ZobristKeyProvider {
         The 2nd array component [][x][] is for piece kind: 0: pawn, 1: knight, 2: bishop, 3: rook, 4: queen, 5: king.
         The 3rd array component [][][x] is for piece position on the chessboard.
          */
-    static long getZobristHash (LocalGameState localState) {
+    public static long getZobristHash (LocalGameState localState) {
         long zobristHash = 0L;
         for (int row = 0; row < 8; row++) {
             for (int column = 0; column < 8; column++) {

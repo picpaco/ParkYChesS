@@ -3,9 +3,9 @@ package com.marcopiccionitraining.parkychess.model.pieces;
 import com.marcopiccionitraining.parkychess.model.*;
 import com.marcopiccionitraining.parkychess.model.moves.Move;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +22,7 @@ public class Rook extends SliderPiece {
     }
 
     @Override
-    public List<Move> getPseudoLegalMoves (@NotNull Position from, @NotNull Board chessboard){
+    public List<Move> getPseudoLegalMoves (@NonNull Position from, @NonNull Board chessboard){
         List<Move> rookPseudoLegalMoves = new ArrayList<>();
         List<List<Position>> allRookFilesAndRanks =
                 PiecesReachableSquares.getRookPseudoLegalPositions(from);
@@ -38,7 +38,7 @@ public class Rook extends SliderPiece {
     @Override
     public Piece copy() {
         Rook rookCopy = new Rook(getColor());
-        rookCopy.setFlaggedAsHavingAlreadyMoved(isFlaggedAsHavingAlreadyMoved());
+        rookCopy.setIsFlaggedAsHavingAlreadyMoved(getIsFlaggedAsHavingAlreadyMoved());
         return rookCopy;
     }
 }

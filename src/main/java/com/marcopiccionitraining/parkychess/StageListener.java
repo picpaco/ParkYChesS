@@ -4,7 +4,6 @@ import com.marcopiccionitraining.parkychess.controller.GUIController;
 import com.marcopiccionitraining.parkychess.model.*;
 import com.marcopiccionitraining.parkychess.model.moves.Move;
 import com.marcopiccionitraining.parkychess.model.moves.MoveNames;
-import com.marcopiccionitraining.parkychess.model.moves.PawnPromotionMove;
 import com.marcopiccionitraining.parkychess.model.pieces.*;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXMLLoader;
@@ -31,7 +30,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Optional;
 
-import static com.marcopiccionitraining.parkychess.model.FENPositions.FEN_INITIAL_POSITION;
+import static com.marcopiccionitraining.parkychess.model.utils.FENPositions.FEN_INITIAL_POSITION;
 
 @Component
 @Slf4j

@@ -12,7 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.marcopiccionitraining.parkychess.model.FENPositions.*;
+import static com.marcopiccionitraining.parkychess.model.utils.FENPositions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @Slf4j @SpringBootTest

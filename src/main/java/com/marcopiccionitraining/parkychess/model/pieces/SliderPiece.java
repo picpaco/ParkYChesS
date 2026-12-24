@@ -5,6 +5,7 @@ import com.marcopiccionitraining.parkychess.model.PlayerColor;
 import com.marcopiccionitraining.parkychess.model.Position;
 import com.marcopiccionitraining.parkychess.model.moves.Move;
 import com.marcopiccionitraining.parkychess.model.moves.StandardMove;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -12,12 +13,13 @@ import java.util.List;
 
 @Slf4j
 public abstract class SliderPiece extends Piece {
+
     SliderPiece(PlayerColor playerColor) {
         super(playerColor);
     }
 
-    List<Move> getPseudoLegalMovesInDirection(List<Position> positionsInOneDirection,
-                                              Position from, Board chessboard) {
+    List<Move> getPseudoLegalMovesInDirection(@NonNull List<Position> positionsInOneDirection,
+                                              @NonNull Position from, @NonNull Board chessboard) {
         List<Move> allPseudoLegalMovesInDirection = new ArrayList<>();
         for (Position destination : positionsInOneDirection) {
             if (chessboard.isEmpty(destination)) {

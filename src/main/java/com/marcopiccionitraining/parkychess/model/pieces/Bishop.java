@@ -6,8 +6,8 @@ import com.marcopiccionitraining.parkychess.model.moves.Move;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
 
 @Slf4j
 public class Bishop extends SliderPiece {
@@ -18,7 +18,7 @@ public class Bishop extends SliderPiece {
     }
 
     @Override
-    public List<Move> getPseudoLegalMoves(@NotNull Position from, @NotNull Board chessboard){
+    public List<Move> getPseudoLegalMoves(@NonNull Position from, @NonNull Board chessboard){
         List<Move> bishopPseudoLegalMoves = new ArrayList<>();
         List<List<Position>> allBishopDiagonals =
                 PiecesReachableSquares.getBishopPseudoLegalPositions(from);
@@ -28,7 +28,7 @@ public class Bishop extends SliderPiece {
                     (positionsAlongOneDirection, from, chessboard);
             if (!(pseudoLegalMovesInOneDirection.isEmpty())) {
                 bishopPseudoLegalMoves.addAll(pseudoLegalMovesInOneDirection);
-                log.error("Partial list of bishop pseudolegal moves: {}", bishopPseudoLegalMoves);
+                log.debug("Partial list of bishop pseudolegal moves: {}", bishopPseudoLegalMoves);
             }
         }
         log.error("All pseudolegal moves for {} {}: {}", getColor(), this, bishopPseudoLegalMoves);
@@ -38,7 +38,7 @@ public class Bishop extends SliderPiece {
     @Override
     public Piece copy() {
         Bishop bishopCopy = new Bishop(getColor());
-        bishopCopy.setFlaggedAsHavingAlreadyMoved(isFlaggedAsHavingAlreadyMoved());
+        bishopCopy.setIsFlaggedAsHavingAlreadyMoved(getIsFlaggedAsHavingAlreadyMoved());
         return bishopCopy;
     }
 }

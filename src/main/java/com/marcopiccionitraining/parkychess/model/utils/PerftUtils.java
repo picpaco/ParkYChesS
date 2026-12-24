@@ -1,12 +1,11 @@
-package com.marcopiccionitraining.parkychess.model;
+package com.marcopiccionitraining.parkychess.model.utils;
 
-import com.marcopiccionitraining.parkychess.model.moves.DoublePawnMove;
+import com.marcopiccionitraining.parkychess.model.Board;
+import com.marcopiccionitraining.parkychess.model.ChessGame;
+import com.marcopiccionitraining.parkychess.model.LocalGameState;
 import com.marcopiccionitraining.parkychess.model.moves.Move;
-import com.marcopiccionitraining.parkychess.model.moves.MoveNames;
-import com.marcopiccionitraining.parkychess.model.pieces.Piece;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -29,17 +28,6 @@ public class PerftUtils {
      * @see "https://www.chessprogramming.org/Perft_Results"
      */
     public long perft (int startingDepth, int currentDepth, MoveGeneratorStatistics stats) {
-        /*
-        perft (0,0): white returns.
-
-        perft (1,1): white makes move w1a; perft (1,0); black returns; white back to 1 with; undo move w1a;
-        white returns.
-
-        perft (2,2): white makes move w1a; perft (2,1); black makes move b2a perft (2, 0); white returns;
-            back to 1 with black; undo move b2a; black returns; back to 2 with white; undo move w1a; white returns.
-
-        perft (3,3):
-         */
         log.error("{} entering perft at depth: {}",
                 gameState.getChessboard().getCurrentPlayerColor(), currentDepth);
         assert startingDepth >= 0 : "Starting depth should be non-negative.";
@@ -50,7 +38,7 @@ public class PerftUtils {
         if (currentDepth == 0) {
             log.debug("Number of captures at current depth {}: {}", currentDepth, stats.getNumberOfCaptures());
             gameState.getChessboard().switchCurrentPlayerColor();
-            log.error("{} transitioning from depth 0 to depth 1", gameState.getChessboard().getCurrentPlayerColor());
+            log.debug("{} transitioning from depth 0 to depth 1", gameState.getChessboard().getCurrentPlayerColor());
             return 1L;
         }
         List<Move> legalMovesForColor = gameState.getLegalMovesForColor(gameState.getChessboard().getCurrentPlayerColor());
@@ -73,14 +61,14 @@ public class PerftUtils {
                 gameState.getChessboard().saveZobristEntry(zobristKeyBeforeMakeMove, 1);
             }
             gameState.makeMove(legalMovesForColor, legalMove);
-            log.error("{} is transitioning from depth {} to {}", gameState.getChessboard().
+            log.debug("{} is transitioning from depth {} to {}", gameState.getChessboard().
                     getCurrentPlayerColor(), currentDepth, currentDepth - 1);
             gameState.getChessboard().switchCurrentPlayerColor();
             numberOfNodesFromPosition = perft(startingDepth, currentDepth - 1, stats);
             totalNumberOfNodes = totalNumberOfNodes + numberOfNodesFromPosition;
             stats.addNumberOfCapturesPerDepth(currentDepth, stats.getNumberOfCaptures());
            // stats.addMoveNodes(legalMove.toString(), numberOfNodesFromPosition);
-            log.error("1. Just added {} to {} hashmap at depth {}.",numberOfNodesFromPosition,
+            log.debug("1. Just added {} to {} hashmap at depth {}.",numberOfNodesFromPosition,
                     gameState.getChessboard().getCurrentPlayerColor(), currentDepth);
             log.debug("{} is about to undo move {} at depth {}", gameState.getChessboard().getCurrentPlayerColor(),
                     legalMove, currentDepth);
@@ -93,16 +81,16 @@ public class PerftUtils {
                     localGameStateBeforeMakeMove + "\nAfter: " + localGameStateAfterUndo;
             if (startingDepth == currentDepth) {
                 stats.addMoveNodes(legalMove.toString(), numberOfNodesFromPosition);
-                log.error("2. Just added {} to {} hashmap at depth {}.",numberOfNodesFromPosition,
+                log.debug("2. Just added {} to {} hashmap at depth {}.",numberOfNodesFromPosition,
                         gameState.getChessboard().getCurrentPlayerColor(), currentDepth);
                 log.trace("Number of captures at depth {}: {}", currentDepth, stats.getNumberOfCaptures());
-                log.error("Partial moves map for {} at depth {}: {}", gameState.getChessboard().getCurrentPlayerColor(),
+                log.debug("Partial moves map for {} at depth {}: {}", gameState.getChessboard().getCurrentPlayerColor(),
                     currentDepth, stats.getMovesMapAsString());
                 log.trace("Number of checks at depth {}: {}", currentDepth, stats.getNumberOfChecks());
             }
         }
         stats.resetNumberOfCapturesAtDepth(currentDepth);
-        log.error("{} is transitioning from depth: {} to {}",
+        log.debug("{} is transitioning from depth: {} to {}",
                 gameState.getChessboard().getCurrentPlayerColor(), currentDepth, currentDepth - 1);
         gameState.getChessboard().switchCurrentPlayerColor();
         return totalNumberOfNodes;
@@ -139,7 +127,7 @@ public class PerftUtils {
                 log.debug("The current position has been reached {} times.", numberOfOccurrences);
                 gameState.getChessboard().saveZobristEntry(zobristKeyBeforeMakeMove, numberOfOccurrences);
             } else {
-                //log.error("The current position {} was never reached before.", gameState.getChessboard());
+                //log.debug("The current position {} was never reached before.", gameState.getChessboard());
                 log.debug("The current position was never reached before.");
                 gameState.getChessboard().saveZobristEntry(zobristKeyBeforeMakeMove, 1);
             }

@@ -1,19 +1,16 @@
 package com.marcopiccionitraining.parkychess;
 
 import com.marcopiccionitraining.parkychess.model.*;
-import com.marcopiccionitraining.parkychess.model.moves.*;
 import com.marcopiccionitraining.parkychess.model.pieces.Piece;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 
-import static com.marcopiccionitraining.parkychess.model.FENPositions.*;
+import static com.marcopiccionitraining.parkychess.model.utils.FENPositions.*;
 import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @Slf4j

@@ -76,7 +76,7 @@ public class DoublePawnMove extends Move {
 
     @Override
     public void undo (@NonNull Board chessboard, LocalGameState localGameState) {
-        log.error("Undoing double pawn move {}{}", getFrom(),getTo());
+        log.debug("Undoing double pawn move {}{}", getFrom(),getTo());
         Pawn pawn = (Pawn) localGameState.getChessboard().getPiece(getTo());
         chessboard.setPiece(pawn, getFrom());
         chessboard.setEmpty(getTo());
@@ -85,6 +85,6 @@ public class DoublePawnMove extends Move {
         if (localGameState.getPawnSkippedPosition() != null) {
             chessboard.setPawnSkippedPosition(localGameState.getCurrentPlayerColor(), pawnSkippedPosition);
         }
-        log.debug("Just undone double move {}.", this);
+        log.error("Move {} just undone.", this);
     }
 }

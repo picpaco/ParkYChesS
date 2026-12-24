@@ -2,6 +2,7 @@ package com.marcopiccionitraining.parkychess.model.moves;
 
 import com.marcopiccionitraining.parkychess.model.Board;
 import com.marcopiccionitraining.parkychess.model.LocalGameState;
+import com.marcopiccionitraining.parkychess.model.pieces.PieceStatus;
 import com.marcopiccionitraining.parkychess.model.Position;
 import com.marcopiccionitraining.parkychess.model.pieces.*;
 import lombok.Getter;
@@ -38,7 +39,7 @@ public class PawnPromotionMove extends Move {
             chessboard.setCapturedPiece(capturedPiece);
             log.info("I have just saved the captured piece {}.", capturedPiece);
         }
-        promotionPiece.setFlaggedAsHavingAlreadyMoved(true);
+        promotionPiece.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_MOVED_ALREADY);
         chessboard.setPiece(promotionPiece, getTo());
         chessboard.setEmpty(getFrom());
         log.debug("Chessboard after executing {}: {}.", this, chessboard);

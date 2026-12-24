@@ -2,6 +2,9 @@ package com.marcopiccionitraining.parkychess.model;
 
 import com.marcopiccionitraining.parkychess.model.moves.*;
 import com.marcopiccionitraining.parkychess.model.pieces.*;
+import com.marcopiccionitraining.parkychess.model.pieces.PieceCounter;
+import com.marcopiccionitraining.parkychess.model.pieces.PiecesReachableSquares;
+import com.marcopiccionitraining.parkychess.model.utils.ZobristKeyProvider;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Setter;
@@ -166,7 +169,7 @@ public class Board {
         } else {
             currentPlayerColor = PlayerColor.WHITE;
         }
-        log.error("Switched color from {} to {}", PlayerColor.getOpponentColor(currentPlayerColor),
+        log.debug("Switched color from {} to {}", PlayerColor.getOpponentColor(currentPlayerColor),
                 currentPlayerColor);
     }
 
@@ -179,7 +182,7 @@ public class Board {
         this.currentPlayerColor = currentlyActiveColor;
         lastExecutedMove = new EmptyMove();
         zobristChessboardStates = new HashMap<>();
-        log.error("After board initialization there are no keys in the database.");
+        log.debug("After board initialization there are no keys in the database.");
     }
 
     public Long getNewZobristKey(@NonNull LocalGameState localGameState) {
@@ -203,14 +206,14 @@ public class Board {
     public void saveZobristEntry(Long zobristKey, Integer numberOfOccurences){
         log.debug("Position {} occurred {} times.", zobristKey, numberOfOccurences);
         zobristChessboardStates.put(zobristKey, numberOfOccurences);
-    //    log.error("Entry {} saved. Number of keys present: {}. Entries list: {}.", zobristKey,
+    //    log.debug("Entry {} saved. Number of keys present: {}. Entries list: {}.", zobristKey,
       //          zobristChessboardStates.size(), zobristChessboardStates);
         log.debug("Entry {} saved. Number of keys present: {}.", zobristKey, zobristChessboardStates.size());
     }
 
     public Integer deleteZobristEntry (@NonNull Long zobristKey){
         assert containsZobristKey(zobristKey) : "Zobrist key should exist.";
-        log.error("Deleting zobrist entry for key {}.", zobristKey);
+        log.debug("Deleting zobrist entry for key {}.", zobristKey);
         return zobristChessboardStates.remove(zobristKey);
 
     }
@@ -313,7 +316,7 @@ public class Board {
                 }
             }
         }
-        log.error("{} pieces positions: {}", playerColor, filteredPiecesPositions);
+        log.debug("{} pieces positions: {}", playerColor, filteredPiecesPositions);
         log.debug("{} pieces positions added for {}: {}", filteredPiecesPositions.size(),
                 playerColor, filteredPiecesPositions);
         assert filteredPiecesPositions.size() <= 16 : "There cannot be more than 16 pieces per color.";
@@ -346,11 +349,11 @@ public class Board {
      * @return true if player color's king is in check.
      */
     public boolean isPlayerInCheck(PlayerColor playerColor) {
-        log.error("Executing isPlayerInCheck({})", playerColor);
+        log.debug("Executing isPlayerInCheck({})", playerColor);
         checkerPieces.clear();
         PlayerColor opponentColor = PlayerColor.getOpponentColor(playerColor);
         List<Position> enemyPiecesPositions = getPiecesPositionsForColor(opponentColor);
-        log.error("{} (enemy) pieces positions: {}", opponentColor, enemyPiecesPositions);
+        log.debug("{} (enemy) pieces positions: {}", opponentColor, enemyPiecesPositions);
         for (Position pos : enemyPiecesPositions) {
             Piece enemyPiece = getPiece(pos);
             if (enemyPiece.canCaptureOpponentKing(pos, playerColor, this)){
@@ -366,7 +369,7 @@ public class Board {
                 log.debug("{} king is not in check.", playerColor);
             }
         }
-        log.error("Is current player {} in check? {}", playerColor, !checkerPieces.isEmpty());
+        log.debug("Is current player {} in check? {}", playerColor, !checkerPieces.isEmpty());
         return !checkerPieces.isEmpty();
     }
 
@@ -559,7 +562,7 @@ public class Board {
 
     public King getKing(PlayerColor playerColor) {
         King king = (King)(getPiece(getKingPosition(playerColor)));
-        log.error("{} king: {}{}", playerColor, king, getKingPosition(playerColor));
+        log.debug("{} king: {}{}", playerColor, king, getKingPosition(playerColor));
         return king;
     }
 

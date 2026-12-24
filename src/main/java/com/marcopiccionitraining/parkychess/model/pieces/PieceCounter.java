@@ -1,6 +1,6 @@
-package com.marcopiccionitraining.parkychess.model;
+package com.marcopiccionitraining.parkychess.model.pieces;
 
-import com.marcopiccionitraining.parkychess.model.pieces.PieceNames;
+import com.marcopiccionitraining.parkychess.model.PlayerColor;
 import lombok.Getter;
 
 import java.util.HashMap;

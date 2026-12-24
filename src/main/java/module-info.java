@@ -19,4 +19,5 @@ module parkychess {
     exports com.marcopiccionitraining.parkychess.model.moves to spring.beans;
     exports com.marcopiccionitraining.parkychess.model.pieces to spring.beans;
     exports com.marcopiccionitraining.parkychess.controller to spring.core, spring.beans, javafx.fxml;
+    exports com.marcopiccionitraining.parkychess.model.utils to spring.beans;
 }

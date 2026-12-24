@@ -1,5 +1,8 @@
-package com.marcopiccionitraining.parkychess.model;
+package com.marcopiccionitraining.parkychess.model.pieces;
 
+import com.marcopiccionitraining.parkychess.model.PlayerColor;
+import com.marcopiccionitraining.parkychess.model.Position;
+import com.marcopiccionitraining.parkychess.model.utils.ZobristKeyProvider;
 import lombok.NonNull;
 
 import java.util.ArrayList;

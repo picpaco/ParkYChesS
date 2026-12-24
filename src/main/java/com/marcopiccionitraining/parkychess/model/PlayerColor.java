@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public enum PlayerColor {
-    WHITE, BLACK, UNDETERMINED;
+    WHITE, BLACK, UNDEFINED;
     public static PlayerColor getOpponentColor(PlayerColor currentPlayerColor){
         if (currentPlayerColor.equals(BLACK)){
             log.debug("Getting opponent color (from black to white)");
@@ -17,6 +17,6 @@ public enum PlayerColor {
             log.debug("Getting opponent color (from white to black)");
             return BLACK;
         }
-        return UNDETERMINED;
+        return UNDEFINED;
     }
 }

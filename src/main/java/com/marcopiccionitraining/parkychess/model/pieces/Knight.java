@@ -27,19 +27,26 @@ public class Knight extends Piece {
                 continue;
             }
             Piece pieceFound = chessboard.getPiece(to);
-            if (!(pieceFound.getColor().equals(chessboard.getPiece(from).getColor()))) {
-                moves.add(new StandardMove(from, to));
+            log.error("Found a {} {}", pieceFound.getColor(), pieceFound.getName());
+            if (pieceFound.getColor().equals(chessboard.getPiece(from).getColor())) {
+                continue;
             }
-            log.error("@@@Knight {} possible moves: {}", this, moves);
+          /*  if (pieceFound.getName().equals(PieceNames.KING)){
+                chessboard.getCheckerPieces().add(this);
+                log.error("The knight is checking the opposite king. There are now {} checkers.",
+                        chessboard.getCheckerPieces().size());
+            }*/
+            moves.add(new StandardMove(from, to));
+            chessboard.setCapturedPiece(pieceFound);
         }
-        log.debug("PseudoLegalMoves for Knight: {}", moves);
+        log.error("PseudoLegalMoves for Knight: {}", moves);
         return moves;
     }
 
     @Override
     public Piece copy() {
         Knight knightCopy = new Knight(getColor());
-        knightCopy.setFlaggedAsHavingAlreadyMoved(isFlaggedAsHavingAlreadyMoved());
+        knightCopy.setIsFlaggedAsHavingAlreadyMoved(getIsFlaggedAsHavingAlreadyMoved());
         return knightCopy;
     }
 }

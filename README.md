@@ -1,5 +1,31 @@
 An attempt at programming a chess bot using JavaFX integrated within the Spring framework.
 
+# Perft structure
+Assume to have a position in which white, moving first, has 2 possible moves: Wm1 and Wm2.
+Assume that at Wm1 correspond 2 moves for black: Bm1 and Bm2, and
+Assume that at Wm2 correspond 3 moves for black: Bm1, Bm3, and Bm4.
+We want to compute perft (maxDepth, currentDepth), in this case perft (2,2).
+0.0 Compute perft (2,2). currentDepth at entry is 2
+1.0 if currentDepth is 0:
+1.1 Switch color to black.
+1.2 Return 1 (and go back to currentDepth 1).
+2a. currentDepth is now 2, that is, what it was before 1.0.
+2b. Compute the legal moves for white: {Wm1, Wm2}. 
+2c. Resources: one loop to find legal moves. One exec and one undo per pseudolegal move.
+3a. Loop through legal moves for white. For each legal move:
+3.1. Compute and save local state.
+3.2. Make move (includes execute).
+3.3. Switch color to black.
+3.4. Compute perft (2,1). This is a recursive call bringing us to currentDepth 1.
+3.5a. Once we come back from 3.4, currentDepth is 2 because it was 2 before the recursive call.
+3.5b. Undo white move made at 3.2 using the previously saved local state.
+3.6. Compute a new local state and compare it with the previously saved one (they must be equal).
+3b. Loop end.
+4. Switch color to white.
+5. return number of leaves.
+6. The order in which moves are executed and undone is (X: exec; U: undo; W: white; B: black):
+X_Wm1,X_Bm1,U_Bm1,X_Bm2,U_Bm2,U_Wm1,X_Wm2,X_Bm1,U_Bm1,X_Bm3,U_Bm3,X_Bm4,U_Bm4,U_Wm2.
+
 # Progress Log
 2024-9-10: The GUI allows two humans to play a game of chess according to the rules.
 There is a legal moves generator that to generate all moves at depth 5 takes 5m:25s (uses Perft).

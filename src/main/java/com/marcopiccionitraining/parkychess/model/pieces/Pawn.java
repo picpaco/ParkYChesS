@@ -4,13 +4,12 @@ import com.marcopiccionitraining.parkychess.model.*;
 import com.marcopiccionitraining.parkychess.model.moves.*;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import static com.marcopiccionitraining.parkychess.model.PiecesReachableSquares.getPawnCapturePseudoLegalPositions;
+import static com.marcopiccionitraining.parkychess.model.pieces.PiecesReachableSquares.getPawnCapturePseudoLegalPositions;
 
 @Slf4j
 public class Pawn extends Piece {
@@ -168,7 +167,7 @@ public class Pawn extends Piece {
     }
 
     @Override
-    public List<Move> getPseudoLegalMoves (@NotNull Position from, @NotNull Board chessboard){
+    public List<Move> getPseudoLegalMoves (@NonNull Position from, @NonNull Board chessboard){
         assert isPawnDirectionCorrect() : "Pawn direction is not correct.";
         List<Move> moves = getPseudolegalForwardMovesAndPromotions(from, chessboard);
         moves.addAll(getPseudolegalCaptureMovesAndPromotions(from, chessboard));
@@ -207,7 +206,7 @@ public class Pawn extends Piece {
         public Piece copy () {
             assert isPawnDirectionCorrect() : "Pawn direction is not correct.";
             Pawn pawnCopy = new Pawn(getColor());
-            pawnCopy.setFlaggedAsHavingAlreadyMoved(isFlaggedAsHavingAlreadyMoved());
+            pawnCopy.setIsFlaggedAsHavingAlreadyMoved(getIsFlaggedAsHavingAlreadyMoved());
             return pawnCopy;
         }
 }

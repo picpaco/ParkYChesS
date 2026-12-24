@@ -5,9 +5,7 @@ import com.marcopiccionitraining.parkychess.model.moves.CastlingMove;
 import com.marcopiccionitraining.parkychess.model.moves.Move;
 import com.marcopiccionitraining.parkychess.model.moves.MoveNames;
 import com.marcopiccionitraining.parkychess.model.moves.StandardMove;
-import lombok.Getter;
 import lombok.NonNull;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -29,7 +27,8 @@ public class King extends Piece {
             return false;
         }
         Piece mayBeRook = chessboard.getPiece(rookPosition);
-        return mayBeRook.getName().equals(PieceNames.ROOK) && !(mayBeRook.isFlaggedAsHavingAlreadyMoved());
+        return mayBeRook.getName().equals(PieceNames.ROOK) && mayBeRook.getIsFlaggedAsHavingAlreadyMoved()
+                .equals(PieceStatus.WAS_NEVER_MOVED);
     }
 
     private boolean areAllPositionsEmpty(@NonNull List<Position> positions, @NonNull Board chessboard) {
@@ -76,21 +75,21 @@ public class King extends Piece {
             log.debug("Enemy piece on {}", kingToPosition);
             pseudoLegalMoves.add(new StandardMove(kingFromPos, kingToPosition));
         }
-        log.error("Looking for castling moves...");
+        log.debug("Looking for castling moves...");
         if (canCastleKingside(kingFromPos, chessboard)) {
-            log.error("Can king {} castle kingside? {}", kingFromPos, canCastleKingside(kingFromPos, chessboard));
+            log.debug("Can king {} castle kingside? {}", kingFromPos, canCastleKingside(kingFromPos, chessboard));
             pseudoLegalMoves.add(new CastlingMove(MoveNames.KINGSIDE_CASTLE, kingFromPos));
-            log.error("Added kingside castle for {} king in {}.", getColor(), kingFromPos);
+            log.debug("Added kingside castle for {} king in {}.", getColor(), kingFromPos);
         } else {
-            log.error("No kingside castle possible for {} king in {}.", getColor(), kingFromPos);
+            log.debug("No kingside castle possible for {} king in {}.", getColor(), kingFromPos);
         }
         if (canCastleQueenside(kingFromPos, chessboard)) {
             pseudoLegalMoves.add(new CastlingMove(MoveNames.QUEENSIDE_CASTLE, kingFromPos));
-            log.error("Added queenside castle for {} king in {}.", getColor(), kingFromPos);
+            log.debug("Added queenside castle for {} king in {}.", getColor(), kingFromPos);
         } else {
-            log.error("No queenside castle possible for {} king in {}.", getColor(), kingFromPos);
+            log.debug("No queenside castle possible for {} king in {}.", getColor(), kingFromPos);
         }
-        log.error("{} king pseudolegal moves: {}.", this.getColor(), pseudoLegalMoves);
+        log.debug("{} king pseudolegal moves: {}.", this.getColor(), pseudoLegalMoves);
         return pseudoLegalMoves;
     }
 
@@ -100,44 +99,44 @@ public class King extends Piece {
         boolean isKingsideCastlePossibleFromFEN;
         boolean isKingAtHome;
         Position rookHomePosition;
-        log.error("Is {} king flagged as having already moved? {}.", getColor(), isFlaggedAsHavingAlreadyMoved());
-        if (isFlaggedAsHavingAlreadyMoved()) {
-            log.error("King is flagged as having already moved.");
+        log.debug("Is {} king flagged as having already moved? {}.", getColor(), getIsFlaggedAsHavingAlreadyMoved());
+        if (getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_MOVED_ALREADY)) {
+            log.debug("King is flagged as having already moved.");
             return false;
         }
         if (getColor().equals(PlayerColor.BLACK)) {
             isKingsideCastlePossibleFromFEN = chessboard.isBlackKingsideCastlingPossibleFromFEN();
-            log.error("isKingsideCastlePossibleFromFEN for {}: {}", PlayerColor.BLACK,
+            log.debug("isKingsideCastlePossibleFromFEN for {}: {}", PlayerColor.BLACK,
                     isKingsideCastlePossibleFromFEN);
             isKingAtHome = ((from.getRow() == 0) && (from.getColumn() == 4));
             rookHomePosition = new Position(0, 7);
-            log.error("is black king at home? : {}", isKingAtHome);
+            log.debug("is black king at home? : {}", isKingAtHome);
         } else {
             isKingsideCastlePossibleFromFEN = chessboard.isWhiteKingsideCastlingPossibleFromFEN();
-            log.error("isKingsideCastlePossibleFromFEN for {}: {}", PlayerColor.WHITE,
+            log.debug("isKingsideCastlePossibleFromFEN for {}: {}", PlayerColor.WHITE,
                     isKingsideCastlePossibleFromFEN);
             isKingAtHome = ((from.getRow() == 7) && (from.getColumn() == 4));
             rookHomePosition = new Position(7, 7);
-            log.error("is white king at home? : {}", isKingAtHome);
+            log.debug("is white king at home? : {}", isKingAtHome);
         }
         if (areKingOrRookNotPositionedForCastling(chessboard, isKingAtHome, rookHomePosition, getColor())) {
-            log.error("King or rook are not positioned for castling.");
+            log.debug("King or rook are not positioned for castling.");
             return false;
         }
         if (chessboard.isPlayerInCheck(color)) {
-            log.error("{} king is under check.", color);
+            log.debug("{} king is under check.", color);
             return false;
         }
         if (isKingsideCastlePossibleFromFEN) {
             ArrayList<Position> betweenPositions = new ArrayList<>();
             betweenPositions.add(new Position(from.getRow(), 5));
             betweenPositions.add(new Position(from.getRow(), 6));
-            log.error("isUnmovedRook? {}", isUnmovedRook(rookHomePosition, chessboard));
-            log.error("areAllPositionsEmpty? {}",areAllPositionsEmpty(betweenPositions, chessboard));
+            log.debug("isUnmovedRook? {}", isUnmovedRook(rookHomePosition, chessboard));
+            log.debug("areAllPositionsEmpty? {}",areAllPositionsEmpty(betweenPositions, chessboard));
             return isUnmovedRook(rookHomePosition, chessboard) &&
                     areAllPositionsEmpty(betweenPositions, chessboard);
         } else {
-            log.error("KingsideCastle is not Possible From FEN.");
+            log.debug("KingsideCastle is not Possible From FEN.");
             return false;
         }
     }
@@ -148,27 +147,27 @@ public class King extends Piece {
         boolean isQueensideCastlePossibleFromFEN;
         boolean isKingAtHome;
         Position rookHomePosition;
-        if (isFlaggedAsHavingAlreadyMoved()) {
-            log.error("King is flagged as having already moved.");
+        if (getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_MOVED_ALREADY)) {
+            log.debug("King is flagged as having already moved.");
             return false;
         }
         if (getColor().equals(PlayerColor.BLACK)) {
             isQueensideCastlePossibleFromFEN = chessboard.isBlackQueensideCastlingPossibleFromFEN();
-            log.error("is QueensideCastle Possible From FEN for {}: {}", PlayerColor.BLACK,
+            log.debug("is QueensideCastle Possible From FEN for {}: {}", PlayerColor.BLACK,
                     isQueensideCastlePossibleFromFEN);
             isKingAtHome = ((from.getRow() == 0) && (from.getColumn() == 4));
             rookHomePosition = new Position(0, 0);
-            log.error("is black king at home? : {}", isKingAtHome);
+            log.debug("is black king at home? : {}", isKingAtHome);
         } else {
             isQueensideCastlePossibleFromFEN = chessboard.isWhiteQueensideCastlingPossibleFromFEN();
-            log.error("is QueensideCastle Possible From FEN for {}: {}", PlayerColor.WHITE,
+            log.debug("is QueensideCastle Possible From FEN for {}: {}", PlayerColor.WHITE,
                     isQueensideCastlePossibleFromFEN);
             isKingAtHome = ((from.getRow()) == 7 && (from.getColumn() == 4));
             rookHomePosition = new Position(7, 0);
-            log.error("is white king at home? : {}", isKingAtHome);
+            log.debug("is white king at home? : {}", isKingAtHome);
         }
         if (areKingOrRookNotPositionedForCastling(chessboard, isKingAtHome, rookHomePosition, getColor())) {
-            log.error("King or rook are not positioned for castling.");
+            log.debug("King or rook are not positioned for castling.");
             return false;
         }
         if (chessboard.isPlayerInCheck(color)) {
@@ -180,12 +179,12 @@ public class King extends Piece {
             betweenPositions.add(new Position(from.getRow(), 1));
             betweenPositions.add(new Position(from.getRow(), 2));
             betweenPositions.add(new Position(from.getRow(), 3));
-            log.error("isUnmovedRook? {}", isUnmovedRook(rookHomePosition, chessboard));
-            log.error("areAllPositionsEmpty? {}",areAllPositionsEmpty(betweenPositions, chessboard));
+            log.debug("isUnmovedRook? {}", isUnmovedRook(rookHomePosition, chessboard));
+            log.debug("areAllPositionsEmpty? {}",areAllPositionsEmpty(betweenPositions, chessboard));
             return isUnmovedRook(rookHomePosition, chessboard) &&
                 areAllPositionsEmpty(betweenPositions, chessboard);
         } else {
-            log.error("QueensideCastle is not Possible From FEN.");
+            log.debug("QueensideCastle is not Possible From FEN.");
             return false;
         }
     }
@@ -216,18 +215,18 @@ public class King extends Piece {
                 continue;
             }
             if (chessboard.getPiece(pseudoLegalPosition).getName().equals(PieceNames.KING)){
-                log.error("Can capture opponent king.");
+                log.debug("Can capture opponent king.");
                 return true;
             }
         }
-        log.error("Cannot capture opponent king.");
+        log.debug("Cannot capture opponent king.");
         return false;
     }
 
     @Override
     public Piece copy() {
         King kingCopy = new King(getColor());
-        kingCopy.setFlaggedAsHavingAlreadyMoved(isFlaggedAsHavingAlreadyMoved());
+        kingCopy.setIsFlaggedAsHavingAlreadyMoved(getIsFlaggedAsHavingAlreadyMoved());
         return kingCopy;
     }
 }

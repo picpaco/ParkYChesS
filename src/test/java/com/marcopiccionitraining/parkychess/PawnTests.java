@@ -3,6 +3,7 @@ package com.marcopiccionitraining.parkychess;
 import com.marcopiccionitraining.parkychess.model.*;
 import com.marcopiccionitraining.parkychess.model.moves.*;
 import com.marcopiccionitraining.parkychess.model.pieces.*;
+import com.marcopiccionitraining.parkychess.model.pieces.PiecesReachableSquares;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import static com.marcopiccionitraining.parkychess.model.FENPositions.*;
+import static com.marcopiccionitraining.parkychess.model.utils.FENPositions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest

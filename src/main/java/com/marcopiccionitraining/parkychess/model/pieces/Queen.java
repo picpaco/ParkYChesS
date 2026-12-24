@@ -2,8 +2,8 @@ package com.marcopiccionitraining.parkychess.model.pieces;
 
 import com.marcopiccionitraining.parkychess.model.*;
 import com.marcopiccionitraining.parkychess.model.moves.Move;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +16,7 @@ public class Queen extends SliderPiece {
         setName(PieceNames.QUEEN);
     }
     @Override
-    public List<Move> getPseudoLegalMoves(@NotNull Position from, @NotNull Board chessboard) {
+    public List<Move> getPseudoLegalMoves(@NonNull Position from, @NonNull Board chessboard) {
         List<Move> queenPseudoLegalMoves = new ArrayList<>();
         List<List<Position>> allQueenFilesRanksAndDiagonals =
                 PiecesReachableSquares.getQueenPseudoLegalPositions(from);
@@ -32,7 +32,7 @@ public class Queen extends SliderPiece {
     @Override
     public Piece copy() {
         Queen queenCopy = new Queen(getColor());
-        queenCopy.setFlaggedAsHavingAlreadyMoved(isFlaggedAsHavingAlreadyMoved());
+        queenCopy.setIsFlaggedAsHavingAlreadyMoved(getIsFlaggedAsHavingAlreadyMoved());;
         return queenCopy;
     }
 }

@@ -1,13 +1,19 @@
-package com.marcopiccionitraining.parkychess.model;
+package com.marcopiccionitraining.parkychess.model.utils;
 
 public interface FENPositions {
     String FEN_SIMPLEST_PLAYABLE_WHITE = "7k/8/8/8/8/8/7P/7K w - - 0 1";
-    String FEN_SIMPLEST_PLAYABLE_2 = "7k/8/8/8/8/8/7P/6K1 b - - 0 1";
+    String FEN_SIMPLEST_PLAYABLE_BLACK = "7k/8/8/8/8/8/7P/6K1 b - - 0 1";
     String FEN_SIMPLEST_PLAYABLE_3 = "6k1/8/8/8/8/8/7P/6K1 w - - 0 1";
     String FEN_KING_AND_PAWN_VS_KING = "8/8/7k/7P/8/8/8/7K b - - 0 1";
     String FEN_KING_AND_PAWN_VS_KING_2 = "8/8/7k/7P/8/8/8/7K w - - 0 1";
     String FEN_KING_AND_PAWN_VS_KING_3 = "4k3/8/8/8/8/8/P7/4K3 w - - 0 1";
     String FEN_KINGS_ONLY = "4k3/8/8/8/8/8/8/4K3 w - - 0 1";
+    String FEN_BLACK_PAWN_CHECK = "4k3/8/8/8/8/8/3p4/4K3 w - - 0 1";
+    String FEN_WHITE_PAWN_CHECK = "4k3/3P4/8/8/8/8/8/4K3 b - - 0 1";
+    String FEN_BLACK_KNIGHT_CHECK = "4k3/8/4p3/8/8/3n4/8/4K3 w - - 0 1";
+    String FEN_WHITE_KNIGHT_CHECK = "4k3/8/3N4/8/8/4P3/8/4K3 b - - 0 1";
+    String FEN_BLACK_BISHOP_CHECK = "4k3/8/8/8/7b/8/8/4K3 w - - 0 1";
+    String FEN_WHITE_BISHOP_CHECK = "4k3/8/8/7B/8/8/8/4K3 b - - 0 1";
     String FEN_TWO_BLACK_TWO_WHITE_PAWNS_AT_STARTING_SQUARE = "7k/pp6/8/8/8/8/PP6/7K w - - 0 1";
     String FEN_ONE_BLACK_ONE_WHITE_PAWN_AT_STARTING_SQUARE = "7k/p7/8/8/8/8/P7/7K w - - 0 1";
     String FEN_ONE_BLACK_ONE_WHITE_PAWN_AT_STARTING_SQUARE_ON_ADJACENT_COLUMNS = "7k/p7/8/8/8/8/1P6/7K w - - 0 1";
@@ -122,12 +128,16 @@ public interface FENPositions {
     String FEN_BLACK_PAWN_PINNED_BY_WHITE_QUEEN_ON_ROW = "8/Q2pk3/8/8/8/8/8/4K3 b - - 0 1";
     String FEN_WHITE_PAWN_PINNED_NO_EN_PASSANT = "4k3/8/8/r1pP1K2/8/8/8/8 w - c6 0 1";
     String FEN_WHITE_PAWNS_NOT_PINNED_BY_BLACK_QUEEN = "4k3/8/8/q7/8/2P5/3P4/4K3 w - - 0 1";
-    String FEN_KING_DOUBLE_CHECKED_AND_MATED_BY_WHITE_KNIGHT = "R6k/6pp/6N1/8/8/8/8/7K b - - 0 1";
+    String FEN_BLACK_DOUBLE_CHECK_MATE_BY_WHITE_KNIGHT_AND_ROOK = "R6k/6pp/6N1/8/8/8/8/7K b - - 0 1";
     String FEN_KNIGHT_DOUBLE_CHECKS_AND_MATES_WHITE_KING = "R4N1k/3P2pp/4P3/r7/8/8/8/7K w - - 0 1";
     String FEN_MATE_ROOK_VS_KING_IN_CORRIDOR_OF_PAWNS = "R5k1/5ppp/8/8/8/8/8/7K b - - 0 1";
     String FEN_MATE_KNIGHT_BISHOP_VS_KING = "8/1b6/8/8/8/7k/4n3/7K w - - 0 1";
     String FEN_STALEMATE_WHITE_QUEEN_VS_KING = "K7/8/8/8/8/8/5Q2/7k b - - 0 1";
     String FEN_STALEMATE_BLACK_ROOK_KNIGHT_VS_KING = "k7/8/8/8/8/7n/r7/7K w - - 0 1";
+    String FEN_CHECK_WHITE_QUEEN ="4k3/8/8/8/4Q3/8/8/4K3 b - - 0 1";
+    String FEN_CHECK_BLACK_QUEEN ="4k3/8/8/8/4q3/8/8/4K3 w - - 0 1";
+    String FEN_CHECK_WHITE_ROOK = "4k3/8/8/8/4R3/8/8/4K3 b - - 0 1";
+    String FEN_CHECK_BLACK_ROOK = "4k3/8/8/8/4r3/8/8/4K3 w - - 0 1";
     String FEN_INITIAL_POSITION = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
     String FEN_INITIAL_POSITION_NA3 = "rnbqkbnr/pppppppp/8/8/8/N7/PPPPPPPP/R1BQKBNR b KQkq - 0 1";
     String FEN_INITIAL_POSITION_C3 = "rnbqkbnr/pppppppp/8/8/8/2P5/PP1PPPPP/RNBQKBNR b KQkq - 0 1";
