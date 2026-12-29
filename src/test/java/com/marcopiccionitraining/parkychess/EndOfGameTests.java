@@ -128,7 +128,17 @@ public class EndOfGameTests {
 
     @Test
     void test_080_OneWhiteBishopCheckerAtGameStart() {
-
+        ChessGame gameState = new ChessGame(FEN_WHITE_KNIGHT_CHECK);
+        log.error("Chessboard: {}", gameState.getChessboard());
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.BLACK),
+                gameState.getChessboard(), 1L);
+        assertFalse(gameState.isGameOver(), "Game should not be over in this position.");
+        assertEquals(1, gameState.getChessboard().getCheckerPieces().size(),
+                "There should be 1 checker.");
+        assertEquals(PlayerColor.UNDEFINED, (gameState.getGameResult().winner()),
+                "Winner should be undefined.");
+        assertEquals(GameEndReason.UNDEFINED, gameState.getGameResult().gameEndReason(),
+                "Game end reason should be undefined");
     }
 
     @Test
@@ -177,141 +187,167 @@ public class EndOfGameTests {
     }
 
     @Test
-    void test_0120_TwoCheckersKnightBishopAtFENPositionStart() {
+    void test_0120_OneCheckerMateKnightBishopAtFENPositionStart() {
         ChessGame gameState = new ChessGame(FEN_MATE_KNIGHT_BISHOP_VS_KING);
         log.error("Current board situation: {}", gameState.getChessboard());
-        assertTrue(gameState.isGameOver(), "Game should be over in this position.");
         gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.WHITE),
                 gameState.getChessboard(), 1L);
+        assertTrue(gameState.isGameOver(), "Game should be over in this position.");
         assertEquals(1, gameState.getChessboard().getCheckerPieces().size(),
                 "There should be 1 checker.");
+        assertEquals(PlayerColor.BLACK, (gameState.getGameResult().winner()),
+                "Winner should be black.");
         assertEquals(GameEndReason.CHECKMATE, gameState.getGameResult().gameEndReason(),
-                "Game end reason should be checkmate");
-        assertEquals(PlayerColor.BLACK, (gameState.getGameResult().winner()), "Winner should be White.");
+                "Game end reason should be checkmate.");
     }
 
     @Test
-    void eogt0130_BlackCheckmateByKnightRookAtFENPositionStart() {
+    void test_0130_TwoCheckersMateByKnightRookAtFENPositionStart() {
         ChessGame gameState = new ChessGame(FEN_BLACK_DOUBLE_CHECK_MATE_BY_WHITE_KNIGHT_AND_ROOK);
         log.error("Current board situation: {}", gameState.getChessboard());
-        assertTrue(gameState.isGameOver(), "Game should be over in this position.");
         gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.BLACK),
                 gameState.getChessboard(), 1L);
+        assertTrue(gameState.isGameOver(), "Game should be over in this position.");
         assertEquals(2, gameState.getChessboard().getCheckerPieces().size(),
                 "There should be 2 checkers.");
+        assertEquals(PlayerColor.WHITE, (gameState.getGameResult().winner()), "Winner should be White.");
         assertEquals(GameEndReason.CHECKMATE, gameState.getGameResult().gameEndReason(),
                 "Game end reason should be checkmate");
-        assertEquals(PlayerColor.WHITE, (gameState.getGameResult().winner()), "Winner should be White.");
     }
 
     @Test
-    void eogt0140_blackCheckmateAtFENPositionStart() {
+    void test_0140_BackRankCheckmateAtFENPositionStart() {
         ChessGame gameState = new ChessGame(FEN_MATE_ROOK_VS_KING_IN_CORRIDOR_OF_PAWNS);
         log.error("Current board situation: {}", gameState.getChessboard());
-        assertTrue(gameState.isGameOver(), "Game should be over in this position.");
         gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.BLACK),
                 gameState.getChessboard(), 1L);
+        assertTrue(gameState.isGameOver(), "Game should be over in this position.");
+        assertEquals(1, gameState.getChessboard().getCheckerPieces().size(),
+                "There should be 1 checker.");
+        assertEquals(PlayerColor.WHITE, (gameState.getGameResult().winner()), "Winner should be White.");
         assertEquals(GameEndReason.CHECKMATE, gameState.getGameResult().gameEndReason(),
                 "Game end reason should be checkmate");
-        assertEquals(PlayerColor.WHITE, (gameState.getGameResult().winner()), "Winner should be White.");
     }
 
-    //TODO: KEEP FIXING/RATIONALIZING TESTS FROM HERE.
     @Test
-    void eogt0150_blackCheckmateAtFENPositionStart() {
-        ChessGame gameState = new ChessGame(FEN_MATE_KNIGHT_BISHOP_VS_KING);
-        log.debug("Current board: {}", gameState.getChessboard());
+    void test_0150_KnightBishopCheckmateAtFENPositionStart() {
+        ChessGame gameState = new ChessGame(FEN_ON_THE_BOARD_MATE_KNIGHT_BISHOP_VS_KING);
+        log.error("Current board: {}", gameState.getChessboard());
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.WHITE),
+                gameState.getChessboard(), 1L);
         assertTrue(gameState.isGameOver(), "Game should be over in this position.");
-        assertEquals(GameEndReason.CHECKMATE, gameState.getGameResult().gameEndReason(),
-                "Game end reason should be checkmate");
+        assertEquals(1, gameState.getChessboard().getCheckerPieces().size(),
+                "There should be 1 checker.");
         assertEquals(PlayerColor.BLACK, (gameState.getGameResult().winner()),
                 "Winner should be Black.");
+        assertEquals(GameEndReason.CHECKMATE, gameState.getGameResult().gameEndReason(),
+                "Game end reason should be checkmate");
+    }
+
+    @Test
+    void test_0160_TwoBishopsCheckmateAtFENPositionStart() {
+        ChessGame gameState = new ChessGame(FEN_ON_THE_BOARD_MATE_TWO_BISHOPS_VS_KING);
+        log.error("Current board: {}", gameState.getChessboard());
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.WHITE),
+                gameState.getChessboard(), 1L);
+        assertTrue(gameState.isGameOver(), "Game should be over in this position.");
+        assertEquals(1, gameState.getChessboard().getCheckerPieces().size(),
+                "There should be 1 checker.");
+        assertEquals(PlayerColor.BLACK, (gameState.getGameResult().winner()),
+                "Winner should be Black.");
+        assertEquals(GameEndReason.CHECKMATE, gameState.getGameResult().gameEndReason(),
+                "Game end reason should be checkmate");
     }
 
     @Test
     void endOfGameWithStalemateOnTheBoardForBlack(){
         ChessGame gameState = new ChessGame(FEN_STALEMATE_WHITE_QUEEN_VS_KING);
-        log.debug("Current board situation: {} Move to: {}", gameState.getChessboard(),
+        log.error("Current board situation: {} Move to: {}", gameState.getChessboard(),
             gameState.getChessboard().getCurrentPlayerColor());
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.BLACK),
+                gameState.getChessboard(), 1L);
         assertTrue(gameState.isGameOver(), "Game should be over in this position.");
         assertEquals(GameEndReason.STALEMATE_DRAW, gameState.getGameResult().gameEndReason(),
             "Game end reason should be draw by stalemate");
-        assertEquals(PlayerColor.UNDEFINED, (gameState.getGameResult().winner()),
+        assertEquals(PlayerColor.GRAY, (gameState.getGameResult().winner()),
                 "Winner should be undetermined.");
     }
 
     @Test
     void endOfGameWithStalemateOnTheBoardForWhite() {
         ChessGame gameState = new ChessGame(FEN_STALEMATE_BLACK_ROOK_KNIGHT_VS_KING);
-        log.debug("Board: {} Move to: {}", gameState.getChessboard(), gameState.getChessboard().getCurrentPlayerColor());
+        log.error("Board: {} Move to: {}", gameState.getChessboard(), gameState.getChessboard().getCurrentPlayerColor());
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.WHITE),
+                gameState.getChessboard(), 1L);
         assertTrue(gameState.isGameOver(), "Game should be over in this position.");
         assertEquals(GameEndReason.STALEMATE_DRAW, gameState.getGameResult().gameEndReason(),
                 "Game end reason should be draw by stalemate");
-        assertEquals(PlayerColor.UNDEFINED, (gameState.getGameResult().winner()),
+        assertEquals(PlayerColor.GRAY, (gameState.getGameResult().winner()),
                 "Winner should be undetermined.");
     }
 
     @Test
     void endOfGameWithInsufficientMaterialKingVsKing() {
         ChessGame gameState = new ChessGame(FEN_KINGS_ONLY);
+        log.error("Board: {} Move to: {}", gameState.getChessboard(), gameState.getChessboard().getCurrentPlayerColor());
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.WHITE),
+                gameState.getChessboard(), 1L);
         assertTrue(gameState.isGameOver(), "Game should be over in this position.");
-        String expectedMessage = "Draw (not enough pieces for a decisive result).";
+        String expectedMessage = "Insufficient material draw";
         String actualMessage = gameState.getGameResult().gameEndReason().toString();
         assertEquals(expectedMessage, actualMessage,
                 "Game end reason should be insufficient material.");
+        assertEquals(PlayerColor.GRAY, (gameState.getGameResult().winner()),
+                "Winner should be undetermined.");
     }
 
     @Test
     void endGameWithInsufficientMaterialKingVsKingAndBishop() {
         ChessGame gameState = new ChessGame(FEN_WHITE_BISHOP_C1_NO_CHECK_POSITION);
+        log.error("Board: {} Move to: {}", gameState.getChessboard(), gameState.getChessboard().getCurrentPlayerColor());
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.WHITE),
+                gameState.getChessboard(), 1L);
         assertTrue(gameState.isGameOver(), "Game should be over in this position.");
-        String expectedMessage = "Draw (not enough pieces for a decisive result).";
+        String expectedMessage = "Insufficient material draw";
         String actualMessage = gameState.getGameResult().gameEndReason().toString();
         assertEquals(expectedMessage, actualMessage,
-                "Game end reason should be insufficient material.");
+                "Game end reason should be insufficient material draw.");
     }
 
     @Test
     void endGameWithInsufficientMaterialKingVsKingAndKnight() {
         ChessGame gameState = new ChessGame(FEN_WHITE_KNIGHT_CHECK_POSITION);
-        String expectedMessage = "Draw (not enough pieces for a decisive result).";
+        log.error("Board: {} Move to: {}", gameState.getChessboard(), gameState.getChessboard().getCurrentPlayerColor());
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.BLACK),
+                gameState.getChessboard(), 1L);
+        String expectedMessage = "Insufficient material draw";
         String actualMessage = gameState.getGameResult().gameEndReason().toString();
         assertEquals(expectedMessage, actualMessage,
-                "Game end reason should be insufficient material.");
+                "Game end reason should be insufficient material draw.");
     }
 
     @Test
     void endGameWithInsufficientMaterialKingVsKingAnd2Knights() {
         ChessGame gameState = new ChessGame(FEN_2_BLACK_KNIGHTS_CHECK_POSITION);
-        List<Move> legalMovesForColor = gameState.getLegalMovesForColor(PlayerColor.WHITE);
-        Move move = legalMovesForColor.get(0);
-        log.error("About to play move {}", move);
-        gameState.makeMove(legalMovesForColor, move);
-        gameState.checkGameOver(legalMovesForColor, gameState.getChessboard(), 0L);
-        String expectedMessage = "Draw (not enough pieces for a decisive result).";
+        log.error("Board: {} Move to: {}", gameState.getChessboard(), gameState.getChessboard().getCurrentPlayerColor());
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.BLACK),
+                gameState.getChessboard(), 1L);
+        String expectedMessage = "Insufficient material draw";
         String actualMessage = gameState.getGameResult().gameEndReason().toString();
         assertEquals(expectedMessage, actualMessage,
-                    "Game end reason should be insufficient material.");
-        boolean isPlayerInCheck = gameState.getChessboard().isPlayerInCheck(PlayerColor.WHITE);
-        assertEquals(1, gameState.getChessboard().getCheckerPieces().size());
+                    "Game end reason should be insufficient material draw.");
     }
 
     @Test
     void endGameWithInsufficientMaterialKingVsKingAnd2Bishops() {
         ChessGame gameState = new ChessGame(FEN_WHITE_BISHOP_F1_NO_CHECK_POSITION);
-        List<Move> bishopLegalMoves = new ArrayList<>();
-        bishopLegalMoves.add(new StandardMove(new Position(7, 5), new Position(6, 6)));
-        bishopLegalMoves.add(new StandardMove(new Position(7, 5), new Position(5, 7)));
-        bishopLegalMoves.add(new StandardMove(new Position(7, 5), new Position(6, 4)));
-        bishopLegalMoves.add(new StandardMove(new Position(7, 5), new Position(5, 3)));
-        bishopLegalMoves.add(new StandardMove(new Position(7, 5), new Position(4, 2)));
-        bishopLegalMoves.add(new StandardMove(new Position(7, 5), new Position(3, 1)));
-        bishopLegalMoves.add(new StandardMove(new Position(7, 5), new Position(2, 0)));
-        List<Move> computedBishopMoves = gameState.getLegalMovesForPieceAtPosition(new Position(7, 5));
-        assertTrue(bishopLegalMoves.size() == computedBishopMoves.size() &&
-                        bishopLegalMoves.containsAll(computedBishopMoves) &&
-                        computedBishopMoves.containsAll(bishopLegalMoves),
-                "The expected list of moves is not equal to the produced one.");
+        log.error("Board: {} Move to: {}", gameState.getChessboard(), gameState.getChessboard().getCurrentPlayerColor());
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.BLACK),
+                gameState.getChessboard(), 1L);
+        String expectedMessage = "Insufficient material draw";
+        String actualMessage = gameState.getGameResult().gameEndReason().toString();
+        assertEquals(expectedMessage, actualMessage,
+                "Game end reason should be insufficient material draw.");
     }
 
     @Test
@@ -332,9 +368,11 @@ public class EndOfGameTests {
             gameState.makeMove(legalMovesForColor, whiteRookSecondMove);
             gameState.makeMove(legalMovesForColor, blackKingSecondMove);
         }
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.WHITE),
+                gameState.getChessboard(), 1L);
         assertTrue(gameState.isGameOver(), "Game should be over in this position.");
         assertEquals(GameEndReason.THREEFOLD_REPETITION_DRAW, gameState.getGameResult().gameEndReason(),
                 "Game end reason should be draw by threefold repetition.");
-        assertEquals(PlayerColor.UNDEFINED, (gameState.getGameResult().winner()), "Winner should be undetermined.");
+        assertEquals(PlayerColor.GRAY, (gameState.getGameResult().winner()), "Winner should be undetermined.");
     }
 }

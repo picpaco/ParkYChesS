@@ -132,6 +132,8 @@ public interface FENPositions {
     String FEN_KNIGHT_DOUBLE_CHECKS_AND_MATES_WHITE_KING = "R4N1k/3P2pp/4P3/r7/8/8/8/7K w - - 0 1";
     String FEN_MATE_ROOK_VS_KING_IN_CORRIDOR_OF_PAWNS = "R5k1/5ppp/8/8/8/8/8/7K b - - 0 1";
     String FEN_MATE_KNIGHT_BISHOP_VS_KING = "8/1b6/8/8/8/7k/4n3/7K w - - 0 1";
+    String FEN_ON_THE_BOARD_MATE_KNIGHT_BISHOP_VS_KING = "8/8/8/8/8/5bkn/8/7K w - - 0 1";
+    String FEN_ON_THE_BOARD_MATE_TWO_BISHOPS_VS_KING = "8/8/8/8/8/4bb1k/8/7K w - - 0 1";
     String FEN_STALEMATE_WHITE_QUEEN_VS_KING = "K7/8/8/8/8/8/5Q2/7k b - - 0 1";
     String FEN_STALEMATE_BLACK_ROOK_KNIGHT_VS_KING = "k7/8/8/8/8/7n/r7/7K w - - 0 1";
     String FEN_CHECK_WHITE_QUEEN ="4k3/8/8/8/4Q3/8/8/4K3 b - - 0 1";

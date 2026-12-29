@@ -17,15 +17,17 @@ public enum PieceStatus {
     public String toString() {
         switch (this) {
             case UNKNOWN -> {
-                return "Unknown piece status.";
+                return "Unknown piece status";
             }
             case WAS_MOVED_ALREADY -> {
-                return "Piece was already moved.";
+                return "Piece was already moved";
             }
             case WAS_NEVER_MOVED -> {
-                return "Piece was never moved.";
+                return "Piece was never moved";
+            }
+            default -> {
+                throw new RuntimeException("Unexpected piece status");
             }
         }
-        return "Rook status not defined.";
     }
 }

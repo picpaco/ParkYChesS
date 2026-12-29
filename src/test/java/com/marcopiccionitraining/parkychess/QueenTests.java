@@ -15,7 +15,9 @@ import static com.marcopiccionitraining.parkychess.model.utils.FENPositions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-public class QueenTests {
+public class
+
+QueenTests {
 
 
     @BeforeEach

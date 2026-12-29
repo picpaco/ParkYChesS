@@ -86,7 +86,8 @@ public abstract class Piece {
                 }
             }
         }
-        log.error("{} cannot capture opponent's {} king.", chessboard.getPiece(from), opponentColor);
+        log.error("{} {} cannot capture opponent's {} king.", chessboard.getCurrentPlayerColor(),
+                chessboard.getPiece(from), opponentColor);
         return false;
     }
 

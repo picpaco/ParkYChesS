@@ -950,13 +950,14 @@ public class ChessGame {
     }
 
     public void checkGameOver(List<Move> legalMovesForColor, Board chessboard, Long zobristKey) {
-        log.debug("Looking for checkmates, stalemates, and different kinds of draws...");
+        log.error("Looking for checkmates, stalemates, and different kinds of draws...");
         if (legalMovesForColor.isEmpty()) {
+            log.error("{} has no legal moves.", chessboard.getCurrentPlayerColor());
             if (chessboard.isPlayerInCheck(chessboard.getCurrentPlayerColor())) {
                 gameResult = new GameResult(PlayerColor.getOpponentColor(chessboard.getCurrentPlayerColor()),
                         GameEndReason.CHECKMATE);
             } else {
-                gameResult = new GameResult(PlayerColor.UNDEFINED, GameEndReason.STALEMATE_DRAW);
+                gameResult = new GameResult(PlayerColor.GRAY, GameEndReason.STALEMATE_DRAW);
             }
         } else {
             if (chessboard.isPlayerInCheck(chessboard.getCurrentPlayerColor())) {
@@ -965,13 +966,13 @@ public class ChessGame {
                 log.error("{} is not in check.", chessboard.getCurrentPlayerColor());
             }
             if (chessboard.isInsufficientMaterialDraw()) {
-                gameResult = new GameResult(PlayerColor.UNDEFINED, GameEndReason.INSUFFICIENT_MATERIAL_DRAW);
+                gameResult = new GameResult(PlayerColor.GRAY, GameEndReason.INSUFFICIENT_MATERIAL_DRAW);
             }
             if (isThreefoldRepetitionDraw(zobristKey)) {
-                gameResult = new GameResult(PlayerColor.UNDEFINED, GameEndReason.THREEFOLD_REPETITION_DRAW);
+                gameResult = new GameResult(PlayerColor.GRAY, GameEndReason.THREEFOLD_REPETITION_DRAW);
             }
             if (isFiftyMovesRuleDraw()) {
-                gameResult = new GameResult(PlayerColor.UNDEFINED, GameEndReason.FIFTY_MOVES_RULE_DRAW);
+                gameResult = new GameResult(PlayerColor.GRAY, GameEndReason.FIFTY_MOVES_RULE_DRAW);
             }
             //TODO add two more outcomes: resignation and agreed draw.
         }
