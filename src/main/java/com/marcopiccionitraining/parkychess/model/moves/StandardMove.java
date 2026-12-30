@@ -25,7 +25,7 @@ import java.util.Objects;
         boolean isCaptureOrPawnMove = false;
         Piece pieceThatMoves = chessboard.getPiece(getFrom());
         log.debug("Piece that moves is {}", pieceThatMoves);
-        pieceThatMoves.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_MOVED_ALREADY);
+        pieceThatMoves.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
         if (!(chessboard.isEmpty(getTo()))) {
             setCapturedPiece(chessboard.getPiece(getTo()));
             chessboard.setCapturedPiece(getCapturedPiece());

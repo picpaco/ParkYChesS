@@ -39,7 +39,7 @@ public class PawnPromotionMove extends Move {
             chessboard.setCapturedPiece(capturedPiece);
             log.info("I have just saved the captured piece {}.", capturedPiece);
         }
-        promotionPiece.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_MOVED_ALREADY);
+        promotionPiece.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
         chessboard.setPiece(promotionPiece, getTo());
         chessboard.setEmpty(getFrom());
         log.debug("Chessboard after executing {}: {}.", this, chessboard);

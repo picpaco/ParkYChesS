@@ -60,12 +60,12 @@ public class CastlingMove extends Move {
         King king = (King)(chessboard.getPiece(getFrom()));
         chessboard.setPiece(king, getTo());
         chessboard.setEmpty(getFrom());
-        king.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_MOVED_ALREADY);
+        king.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
         log.error("Executing castling part 2 (rook move) from {} to {}...", rookFromPosition, rookToPosition);
         Rook rook = (Rook)(chessboard.getPiece(rookFromPosition));
         chessboard.setPiece(rook, rookToPosition);
         chessboard.setEmpty(rookFromPosition);
-        rook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_MOVED_ALREADY);
+        rook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
         if (getName().equals(MoveNames.KINGSIDE_CASTLE)) {
             if (chessboard.getCurrentPlayerColor().equals(PlayerColor.BLACK)){
                 log.error("blackKingsideCastlingPossibleFromFEN = {}", chessboard.isBlackKingsideCastlingPossibleFromFEN());
@@ -160,7 +160,7 @@ public class CastlingMove extends Move {
                     getName(), kingColor);
             chessboard.setPiece(king, getFrom());
             chessboard.setEmpty(firstCastlingKingStep);
-            king.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_MOVED_ALREADY);
+            king.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
             return false;
         }
       //  Position secondCastlingKingStep = firstCastlingKingStep.stepTowardsDirection(kingCastlingSide);

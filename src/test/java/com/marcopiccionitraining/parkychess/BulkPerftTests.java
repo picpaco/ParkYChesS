@@ -653,7 +653,7 @@ e8g8: 102 e8g8=102 OK
         long result = ptu.bulkPerft(2);
         assertEquals(1077L, result, "There should be 1077L legal moves (leaf nodes).");
         King blackKing = gameState.getChessboard().getKing(PlayerColor.BLACK);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
                 "Black king should be flagged as already moved.");
     }
 
@@ -663,7 +663,7 @@ e8g8: 102 e8g8=102 OK
         ptu = new PerftUtils(gameState);
         long result = ptu.bulkPerft(2);
         King blackKing = gameState.getChessboard().getKing(PlayerColor.BLACK);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
                 "Black king should be flagged as already moved.");
         assertEquals(1091L, result, "There should be 1091L legal moves (leaf nodes).");
     }
@@ -675,7 +675,7 @@ e8g8: 102 e8g8=102 OK
         long result = ptu.bulkPerft(2);
         King blackKing = gameState.getChessboard().getKing(PlayerColor.BLACK);
         assertEquals(1048L, result, "There should be 1048L legal moves (leaf nodes).");
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
                 "Black king should be flagged as already moved.");        }
 
     @Test
@@ -761,7 +761,7 @@ e8g8: 102 e8g8=102 OK
         long result = ptu.bulkPerft(3);
         assertEquals(69, result, "There should be 69 legal moves (leaf nodes).");
         King king = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
                 "Black king should be flagged as already moved.");        }
 
     @Test
@@ -771,10 +771,10 @@ e8g8: 102 e8g8=102 OK
         long result = ptu.bulkPerft(2);
         assertEquals(18, result, "There should be 18 legal moves (leaf nodes).");
         King blackKing = gameState.getChessboard().getKing(PlayerColor.BLACK);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
                 "Black king should be flagged as already moved.");
         King whiteKing = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
                 "Black king should be flagged as already moved.");        }
 
     @Test
@@ -785,7 +785,7 @@ e8g8: 102 e8g8=102 OK
         long result = ptu.bulkPerft(1);
         assertEquals(6, result, "There should be 6 legal moves (leaf nodes).");
         King whiteKing = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, whiteKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, whiteKing.getIsFlaggedAsHavingAlreadyMoved(),
         "White king should be flagged as having already moved because of the FEN.");
     }
 
@@ -802,7 +802,7 @@ e8g8: 102 e8g8=102 OK
         h1g2: 53319
          */
         King king = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
                 "Black king should be flagged as already moved because of the FAN.");
     }
 
@@ -814,7 +814,7 @@ e8g8: 102 e8g8=102 OK
             long result = ptu.bulkPerft(6);
             assertEquals(15997, result, "There should be 15997 legal moves (leaf nodes).");
             King king = gameState.getChessboard().getKing(PlayerColor.WHITE);
-            assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+            assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
                     "King should be flagged as having already moved because of the FEN.");
         });
     }
@@ -826,7 +826,7 @@ e8g8: 102 e8g8=102 OK
         long result = ptu.bulkPerft(5);
         assertEquals(2816, result, "There should be 2816 legal moves (leaf nodes).");
         King king = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
                 "King should be flagged as having already moved because of the FAN.");
     }
 
@@ -837,7 +837,7 @@ void bulkPerft_id_099bis_King_cannot_capture_enemy_King_Depth6() {
     long result = ptu.bulkPerft(6);
     assertEquals(53896, result, "There should be 53896 legal moves (leaf nodes).");
     King king = gameState.getChessboard().getKing(PlayerColor.WHITE);
-    assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+    assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
             "Black king should be flagged as already moved because of the FAN.");
 }
 
@@ -848,7 +848,7 @@ void bulkPerft_id_099_blackKingCannotCaptureEnemyPawnInFrontDepth1() {
     long result = ptu.bulkPerft(1);
     assertEquals(4, result, "There should be 4 legal moves (leaf nodes).");
     King king = gameState.getChessboard().getKing(PlayerColor.WHITE);
-    assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+    assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
             "White king should be flagged as already moved.");
 }
 
@@ -859,7 +859,7 @@ void bulkPerft_id_099_blackKingCannotCaptureEnemyPawnInFrontDepth1() {
         long result = ptu.bulkPerft(1);
         assertEquals(3, result, "There should be 3 legal moves (leaf nodes).");
         King king = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
                 "White king should be flagged as already moved.");
     }
 
@@ -870,7 +870,7 @@ void bulkPerft_id_099_blackKingCannotCaptureEnemyPawnInFrontDepth1() {
         long result = ptu.bulkPerft(9);
         assertEquals(5_424_200L, result, "There should be 5_424_200L legal moves (leaf nodes).");
         King whiteKing = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, whiteKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, whiteKing.getIsFlaggedAsHavingAlreadyMoved(),
                 "White king should be flagged as already moved.");
     }
 
@@ -881,7 +881,7 @@ void bulkPerft_id_099_blackKingCannotCaptureEnemyPawnInFrontDepth1() {
         long result = ptu.bulkPerft(7);
         assertEquals(116_242, result, "The number of legal moves should be consistent with what we expected.");
         King whiteKing = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, whiteKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, whiteKing.getIsFlaggedAsHavingAlreadyMoved(),
                 "White king should be flagged as already moved.");
     }
 
@@ -892,7 +892,7 @@ void bulkPerft_id_099_blackKingCannotCaptureEnemyPawnInFrontDepth1() {
         long result = ptu.bulkPerft(11);
         assertEquals(258_215_746L, result, "There should be 258_215_746L legal moves (leaf nodes).");
         King whiteKing = gameState.getChessboard().getKing(PlayerColor.WHITE);
-        assertEquals(PieceStatus.WAS_MOVED_ALREADY, whiteKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertEquals(PieceStatus.WAS_ALREADY_MOVED, whiteKing.getIsFlaggedAsHavingAlreadyMoved(),
                 "White king should be flagged as already moved.");
     }
 

@@ -34,7 +34,7 @@ public class KingTests {
     void whiteKingInitialPositionHasNotMovedYet() {
         ChessGame gameState = new ChessGame(FEN_INITIAL_POSITION);
         King whiteKing = (King) gameState.getChessboard().getPiece(7, 4);
-        assertNotEquals(PieceStatus.WAS_MOVED_ALREADY, whiteKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertNotEquals(PieceStatus.WAS_ALREADY_MOVED, whiteKing.getIsFlaggedAsHavingAlreadyMoved(),
                 "White king should be flagged as already moved.");
     }
 
@@ -42,7 +42,7 @@ public class KingTests {
     void blackKingInitialPositionHasNotMovedYet() {
         ChessGame gameState = new ChessGame(FEN_INITIAL_POSITION);
         King blackKing = (King) gameState.getChessboard().getPiece(0, 4);
-        assertNotEquals(PieceStatus.WAS_MOVED_ALREADY, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
+        assertNotEquals(PieceStatus.WAS_ALREADY_MOVED, blackKing.getIsFlaggedAsHavingAlreadyMoved(),
                 "Black king should not be flagged as already moved.");        }
 
     @Test
@@ -596,6 +596,8 @@ public class KingTests {
         assertTrue(legalMovesforColor.isEmpty(), "Black should have no moves.");
         assertTrue(gameState.getChessboard().isPlayerInCheck(PlayerColor.BLACK), "Black should be in check.");
         assertTrue(gameState.getChessboard().isPlayerInDoubleCheck(PlayerColor.BLACK), "Black should be in double check.");
+        gameState.checkGameOver(gameState.getLegalMovesForColor(PlayerColor.BLACK),
+                gameState.getChessboard(), 1L);
         assertTrue(gameState.isGameOver(), "Game should be over.");
         assertEquals(GameEndReason.CHECKMATE, gameState.getGameResult().gameEndReason(), "A checkmate should be on the board.");
         assertEquals(PlayerColor.WHITE, gameState.getGameResult().winner(), "Winner should be white.");
@@ -631,7 +633,7 @@ public class KingTests {
         if (move_1.isLegal(gameState.getChessboard())) {
             move_1.execute(gameState.getChessboard());
             log.error("I have just executed move 1: {}.", move_1);
-            assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+            assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
                     "Black king should be flagged as already moved");
             log.debug(gameState.getChessboard().toString());
             gameState.getChessboard().switchCurrentPlayerColor();
@@ -642,7 +644,7 @@ public class KingTests {
         if (move_2.isLegal(gameState.getChessboard())) {
             move_2.execute(gameState.getChessboard());
             log.error("I have just executed move 2: {}.", move_2);
-            assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+            assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
                     "Black king should be flagged as already moved");
             gameState.getChessboard().switchCurrentPlayerColor();
         } else {
@@ -652,7 +654,7 @@ public class KingTests {
         if (move_3.isLegal(gameState.getChessboard())) {
             move_3.execute(gameState.getChessboard());
             log.error("I have just executed move 3: {}.", move_3);
-            assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+            assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
                     "Black king should be flagged as already moved");
             log.debug(gameState.getChessboard().toString());
             gameState.getChessboard().switchCurrentPlayerColor();
@@ -663,7 +665,7 @@ public class KingTests {
         if (move_4.isLegal(gameState.getChessboard())) {
             move_4.execute(gameState.getChessboard());
             log.error("I have just executed move 4: {}.", move_4);
-            assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+            assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
                     "Black king should be flagged as already moved");
             log.error(gameState.getChessboard().toString());
             gameState.getChessboard().switchCurrentPlayerColor();
@@ -688,7 +690,7 @@ public class KingTests {
             LocalGameState localState = new LocalGameState(gameState.getChessboard());
             move_1.execute(gameState.getChessboard());
             log.debug("After executing {}:", move_1);
-            assertEquals(PieceStatus.WAS_MOVED_ALREADY, king.getIsFlaggedAsHavingAlreadyMoved(),
+            assertEquals(PieceStatus.WAS_ALREADY_MOVED, king.getIsFlaggedAsHavingAlreadyMoved(),
                     "Black king should be flagged as already moved");
             log.debug(gameState.getChessboard().toString());
             move_1.undo(gameState.getChessboard(), localState);

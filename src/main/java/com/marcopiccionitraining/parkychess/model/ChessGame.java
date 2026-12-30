@@ -116,15 +116,6 @@ public class ChessGame {
         return legalMovesForPiece;
     }
 
-    //OPTIONAL
-        /*List<Move> legalMovesForColor = getLegalMovesForColor(chessboard.getCurrentPlayerColor());
-        checkGameOver(legalMovesForColor, chessboard, zobristKey);
-        if (isGameOver()){
-            log.debug ("Game over. Computation may continue if needed.");
-        }*/
-    //OPTIONAL OVER
-
-
     /**
      * @param playerColor the color of the player for whom we compute the legal moves.
      * @return all the legal moves available to playerColor.
@@ -287,6 +278,30 @@ public class ChessGame {
                 chessboard.setBlackQueensideCastlingPossibleFromFEN(false);
                 chessboard.setWhiteKingsideCastlingPossibleFromFEN(false);
                 chessboard.setWhiteQueensideCastlingPossibleFromFEN(false);
+                King whiteKing = chessboard.getKing(PlayerColor.WHITE);
+                whiteKing.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
+                King blackKing = chessboard.getKing(PlayerColor.BLACK);
+                blackKing.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
+                Piece blackQueensideRook = chessboard.getPiece(0,0);
+                if (blackQueensideRook != null && blackQueensideRook.getName().equals(PieceNames.ROOK) &&
+                blackQueensideRook.getColor().equals(PlayerColor.BLACK)) {
+                    blackQueensideRook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
+                }
+                Piece blackKingsideRook = chessboard.getPiece(0,7);
+                if (blackKingsideRook != null && blackKingsideRook.getName().equals(PieceNames.ROOK) &&
+                        blackKingsideRook.getColor().equals(PlayerColor.BLACK)) {
+                    blackKingsideRook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
+                }
+                Piece whiteQueensideRook = chessboard.getPiece(7,0);
+                if (whiteQueensideRook != null && whiteQueensideRook.getName().equals(PieceNames.ROOK) &&
+                        whiteQueensideRook.getColor().equals(PlayerColor.WHITE)) {
+                    whiteQueensideRook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
+                }
+                Piece whiteKingsideRook = chessboard.getPiece(7,7);
+                if (whiteKingsideRook != null && whiteKingsideRook.getName().equals(PieceNames.ROOK) &&
+                        whiteKingsideRook.getColor().equals(PlayerColor.WHITE)) {
+                    whiteKingsideRook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
+                }
                 break;
             case "K","Q","k","q":
                 compute1charCastlingRights(trimmedCastlingRights);
@@ -412,130 +427,190 @@ public class ChessGame {
     private void compute3CharCastlingRights(@NonNull String fenSection) {
         assert fenSection.length() == 3 : "Castle rights should be 3 chars long in this case";
         if (fenSection.equals("KQk")) {
-            assert chessboard.getPiece(0,4).getName().equals(PieceNames.KING) &&
-                    chessboard.getPiece(0,4).getColor().equals(PlayerColor.BLACK) &&
-                    chessboard.getPiece(0, 4).getIsFlaggedAsHavingAlreadyMoved().equals(
-                            PieceStatus.WAS_NEVER_MOVED) :
-                    "The black king should be at home and should have never moved before.";
-            assert chessboard.getPiece(7,4).getName().equals(PieceNames.KING) &&
-                    chessboard.getPiece(7,4).getColor().equals(PlayerColor.WHITE) &&
-                    chessboard.getPiece(7, 4).getIsFlaggedAsHavingAlreadyMoved().equals(
-                            PieceStatus.WAS_NEVER_MOVED) :
-                    "The white king should be at home and should have never moved before.";
-            assert chessboard.getPiece(0, 7).getName().equals(PieceNames.ROOK) &&
-                    chessboard.getPiece(0, 7).getColor().equals(PlayerColor.BLACK) &&
-                    chessboard.getPiece(0, 7).getIsFlaggedAsHavingAlreadyMoved().equals(
-                            PieceStatus.WAS_NEVER_MOVED) :
-                    "There should be a black rook in (0,7) which has never moved before";
-            assert chessboard.getPiece(7, 0).getName().equals(PieceNames.ROOK) &&
-                    chessboard.getPiece(7, 0).getColor().equals(PlayerColor.WHITE) &&
-                    chessboard.getPiece(7, 0).getIsFlaggedAsHavingAlreadyMoved().equals(
-                            PieceStatus.WAS_NEVER_MOVED) :
-                    "There should be a black rook in (7,0) which has never moved before";
-            assert chessboard.getPiece(7, 7).getName().equals(PieceNames.ROOK) &&
-                    chessboard.getPiece(7, 7).getColor().equals(PlayerColor.WHITE) &&
-                    chessboard.getPiece(7, 7).getIsFlaggedAsHavingAlreadyMoved().equals(
-                            PieceStatus.WAS_NEVER_MOVED) :
-                    "There should be black rook in (7,7) which has never moved before";
+            Piece piece = chessboard.getPiece(0,4);
+            boolean expectedBlackKingStatus =
+                    piece.getName().equals(PieceNames.KING) &&
+                            piece.getColor().equals(PlayerColor.BLACK) &&
+                            (piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED));
+            if (!expectedBlackKingStatus) {
+                throw new RuntimeException("The black king should be in e8 and should have never moved before.");
+            }
+            piece = chessboard.getPiece(7,4);
+            boolean expectedWhiteKingStatus =
+                    piece.getName().equals(PieceNames.KING) &&
+                            piece.getColor().equals(PlayerColor.WHITE) &&
+                            (piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED));
+            if (!expectedWhiteKingStatus) {
+                throw new RuntimeException("The white king should be in e1 and should have never moved before.");
+            }
+            piece = chessboard.getPiece(0, 7);
+            boolean expectedBlackRookh8Status =
+                    piece.getName().equals(PieceNames.ROOK) &&
+                            piece.getColor().equals(PlayerColor.BLACK) &&
+                            piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+            if (!expectedBlackRookh8Status) {
+                throw new RuntimeException("There should be a black rook in h8 which has never moved before");
+            }
+            piece = chessboard.getPiece(7, 0);
+            boolean expectedWhiteRooka1Status =
+                    piece.getName().equals(PieceNames.ROOK) &&
+                            piece.getColor().equals(PlayerColor.WHITE) &&
+                            piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+            if (!expectedWhiteRooka1Status) {
+                throw new RuntimeException("There should be a white rook in a1 which has never moved before");
+            }
+            piece = chessboard.getPiece(7, 7);
+            boolean expectedWhiteRookh1Status =
+                    piece.getName().equals(PieceNames.ROOK) &&
+                            piece.getColor().equals(PlayerColor.WHITE) &&
+                            piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+            if (!expectedWhiteRookh1Status) {
+                throw new RuntimeException("There should be a white rook in h1 which has never moved before");
+            }
             chessboard.setBlackKingsideCastlingPossibleFromFEN(true);
             chessboard.setBlackQueensideCastlingPossibleFromFEN(false);
             chessboard.setWhiteKingsideCastlingPossibleFromFEN(true);
             chessboard.setWhiteQueensideCastlingPossibleFromFEN(true);
         } else {
             if (fenSection.equals("KQq")) {
-                assert chessboard.getPiece(0,4).getName().equals(PieceNames.KING) &&
-                        chessboard.getPiece(0,4).getColor().equals(PlayerColor.BLACK) &&
-                        chessboard.getPiece(0, 4).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                PieceStatus.WAS_NEVER_MOVED) :
-                        "The black king should be at home and should have never moved before.";
-                assert chessboard.getPiece(7,4).getName().equals(PieceNames.KING) &&
-                        chessboard.getPiece(7,4).getColor().equals(PlayerColor.WHITE) &&
-                        chessboard.getPiece(7, 4).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                PieceStatus.WAS_NEVER_MOVED) :
-                        "The white king should be at home and should have never moved before.";
-                assert chessboard.getPiece(0, 7).getName().equals(PieceNames.ROOK) &&
-                        chessboard.getPiece(0, 7).getColor().equals(PlayerColor.BLACK) &&
-                        chessboard.getPiece(0, 7).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                PieceStatus.WAS_NEVER_MOVED) :
-                        "There should be a black rook in (0,7) which has never moved before";
-                assert chessboard.getPiece(0, 0).getName().equals(PieceNames.ROOK) &&
-                        chessboard.getPiece(0, 0).getColor().equals(PlayerColor.BLACK) &&
-                        chessboard.getPiece(0, 0).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                PieceStatus.WAS_NEVER_MOVED) :
-                        "There should be a black rook in (0,0) which has never moved before";
-                assert chessboard.getPiece(7, 0).getName().equals(PieceNames.ROOK) &&
-                        chessboard.getPiece(7, 0).getColor().equals(PlayerColor.WHITE) &&
-                        chessboard.getPiece(7, 0).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                PieceStatus.WAS_NEVER_MOVED) :
-                        "There should be a black rook in (7,0) which has never moved before";
+                Piece piece = chessboard.getPiece(0,4);
+                boolean expectedBlackKingStatus =
+                        piece.getName().equals(PieceNames.KING) &&
+                                piece.getColor().equals(PlayerColor.BLACK) &&
+                                (piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED));
+                if (!expectedBlackKingStatus) {
+                    throw new RuntimeException("The black king should be in e8 and should have never moved before.");
+                }
+                piece = chessboard.getPiece(7,4);
+                boolean expectedWhiteKingStatus =
+                        piece.getName().equals(PieceNames.KING) &&
+                                piece.getColor().equals(PlayerColor.WHITE) &&
+                                (piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED));
+                if (!expectedWhiteKingStatus) {
+                    throw new RuntimeException("The white king should be in e1 and should have never moved before.");
+                }
+                piece = chessboard.getPiece(0, 0);
+                boolean expectedBlackRooka8Status =
+                        piece.getName().equals(PieceNames.ROOK) &&
+                                piece.getColor().equals(PlayerColor.BLACK) &&
+                                piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+                if (!expectedBlackRooka8Status) {
+                    throw new RuntimeException("There should be a black rook in a8 which has never moved before");
+                }
+                piece = chessboard.getPiece(7, 0);
+                boolean expectedWhiteRooka1Status =
+                        piece.getName().equals(PieceNames.ROOK) &&
+                                piece.getColor().equals(PlayerColor.WHITE) &&
+                                piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+                if (!expectedWhiteRooka1Status) {
+                    throw new RuntimeException("There should be a white rook in a1 which has never moved before");
+                }
+                piece = chessboard.getPiece(7, 7);
+                boolean expectedWhiteRookh1Status =
+                        piece.getName().equals(PieceNames.ROOK) &&
+                                piece.getColor().equals(PlayerColor.WHITE) &&
+                                piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+                if (!expectedWhiteRookh1Status) {
+                    throw new RuntimeException("There should be a white rook in h1 which has never moved before");
+                }
                 chessboard.setBlackQueensideCastlingPossibleFromFEN(true);
                 chessboard.setWhiteQueensideCastlingPossibleFromFEN(true);
                 chessboard.setWhiteKingsideCastlingPossibleFromFEN(true);
                 chessboard.setBlackKingsideCastlingPossibleFromFEN(false);
             } else {
                 if (fenSection.equals("Kkq")) {
-                    assert chessboard.getPiece(0,4).getName().equals(PieceNames.KING) &&
-                            chessboard.getPiece(0,4).getColor().equals(PlayerColor.BLACK) &&
-                            chessboard.getPiece(0, 4).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                    PieceStatus.WAS_NEVER_MOVED) :
-                            "The black king should be at home and should have never moved before.";
-                    assert chessboard.getPiece(7,4).getName().equals(PieceNames.KING) &&
-                            chessboard.getPiece(7,4).getColor().equals(PlayerColor.WHITE) &&
-                            chessboard.getPiece(7, 4).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                    PieceStatus.WAS_NEVER_MOVED) :
-                            "The white king should be at home and should have never moved before.";
-                    assert chessboard.getPiece(0, 7).getName().equals(PieceNames.ROOK) &&
-                            chessboard.getPiece(0, 7).getColor().equals(PlayerColor.BLACK) &&
-                            chessboard.getPiece(0, 7).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                    PieceStatus.WAS_NEVER_MOVED) :
-                            "There should be a black rook in (0,7) which has never moved before";
-                    assert chessboard.getPiece(0, 0).getName().equals(PieceNames.ROOK) &&
-                            chessboard.getPiece(0, 0).getColor().equals(PlayerColor.BLACK) &&
-                            chessboard.getPiece(0, 0).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                    PieceStatus.WAS_NEVER_MOVED) :
-                            "There should be a black rook in (0,0) which has never moved before";
-                    assert chessboard.getPiece(7, 7).getName().equals(PieceNames.ROOK) &&
-                            chessboard.getPiece(7, 7).getColor().equals(PlayerColor.WHITE) &&
-                            chessboard.getPiece(7, 7).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                    PieceStatus.WAS_NEVER_MOVED) :
-                            "There should be black rook in (7,7) which has never moved before";
+                    Piece piece = chessboard.getPiece(0,4);
+                    boolean expectedBlackKingStatus =
+                            piece.getName().equals(PieceNames.KING) &&
+                                    piece.getColor().equals(PlayerColor.BLACK) &&
+                                    (piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED));
+                    if (!expectedBlackKingStatus) {
+                        throw new RuntimeException("The black king should be in e8 and should have never moved before.");
+                    }
+                    piece = chessboard.getPiece(7,4);
+                    boolean expectedWhiteKingStatus =
+                            piece.getName().equals(PieceNames.KING) &&
+                                    piece.getColor().equals(PlayerColor.WHITE) &&
+                                    (piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED));
+                    if (!expectedWhiteKingStatus) {
+                        throw new RuntimeException("The white king should be in e1 and should have never moved before.");
+                    }
+                    piece = chessboard.getPiece(0, 0);
+                    boolean expectedBlackRooka8Status =
+                            piece.getName().equals(PieceNames.ROOK) &&
+                                    piece.getColor().equals(PlayerColor.BLACK) &&
+                                    piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+                    if (!expectedBlackRooka8Status) {
+                        throw new RuntimeException("There should be a black rook in a8 which has never moved before");
+                    }
+                    piece = chessboard.getPiece(0, 7);
+                    boolean expectedBlackRookh8Status =
+                            piece.getName().equals(PieceNames.ROOK) &&
+                                    piece.getColor().equals(PlayerColor.BLACK) &&
+                                    piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+                    if (!expectedBlackRookh8Status) {
+                        throw new RuntimeException("There should be a black rook in h8 which has never moved before");
+                    }
+                    piece = chessboard.getPiece(7, 7);
+                    boolean expectedWhiteRookh1Status =
+                            piece.getName().equals(PieceNames.ROOK) &&
+                                    piece.getColor().equals(PlayerColor.WHITE) &&
+                                    piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+                    if (!expectedWhiteRookh1Status) {
+                        throw new RuntimeException("There should be a white rook in h1 which has never moved before");
+                    }
                     chessboard.setBlackKingsideCastlingPossibleFromFEN(true);
                     chessboard.setWhiteKingsideCastlingPossibleFromFEN(true);
                     chessboard.setBlackQueensideCastlingPossibleFromFEN(true);
                     chessboard.setWhiteQueensideCastlingPossibleFromFEN(false);
                 } else {
                     if (fenSection.equals("Qkq")) {
-                        assert chessboard.getPiece(0,4).getName().equals(PieceNames.KING) &&
-                                chessboard.getPiece(0,4).getColor().equals(PlayerColor.BLACK) &&
-                                chessboard.getPiece(0, 4).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                        PieceStatus.WAS_NEVER_MOVED) :
-                                "The black king should be at home and should have never moved before.";
-                        assert chessboard.getPiece(7,4).getName().equals(PieceNames.KING) &&
-                                chessboard.getPiece(7,4).getColor().equals(PlayerColor.WHITE) &&
-                                chessboard.getPiece(7, 4).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                        PieceStatus.WAS_NEVER_MOVED) :
-                                "The white king should be at home and should have never moved before.";
-                        assert chessboard.getPiece(0, 7).getName().equals(PieceNames.ROOK) &&
-                                chessboard.getPiece(0, 7).getColor().equals(PlayerColor.BLACK) &&
-                                chessboard.getPiece(0, 7).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                        PieceStatus.WAS_NEVER_MOVED) :
-                                "There should be a black rook in (0,7) which has never moved before";
-                        assert chessboard.getPiece(0, 0).getName().equals(PieceNames.ROOK) &&
-                                chessboard.getPiece(0, 0).getColor().equals(PlayerColor.BLACK) &&
-                                chessboard.getPiece(0, 0).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                        PieceStatus.WAS_NEVER_MOVED) :
-                                "There should be a black rook in (0,0) which has never moved before";
-                        assert chessboard.getPiece(7, 0).getName().equals(PieceNames.ROOK) &&
-                                chessboard.getPiece(7, 0).getColor().equals(PlayerColor.WHITE) &&
-                                chessboard.getPiece(7, 0).getIsFlaggedAsHavingAlreadyMoved().equals(
-                                        PieceStatus.WAS_NEVER_MOVED) :
-                                "There should be a black rook in (7,0) which has never moved before";
+                        Piece piece = chessboard.getPiece(0,4);
+                        boolean expectedBlackKingStatus =
+                                piece.getName().equals(PieceNames.KING) &&
+                                        piece.getColor().equals(PlayerColor.BLACK) &&
+                                        (piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED));
+                        if (!expectedBlackKingStatus) {
+                            throw new RuntimeException("The black king should be in e8 and should have never moved before.");
+                        }
+                        piece = chessboard.getPiece(7,4);
+                        boolean expectedWhiteKingStatus =
+                                piece.getName().equals(PieceNames.KING) &&
+                                        piece.getColor().equals(PlayerColor.WHITE) &&
+                                        (piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED));
+                        if (!expectedWhiteKingStatus) {
+                            throw new RuntimeException("The white king should be in e1 and should have never moved before.");
+                        }
+                        piece = chessboard.getPiece(0, 0);
+                        boolean expectedBlackRooka8Status =
+                                piece.getName().equals(PieceNames.ROOK) &&
+                                        piece.getColor().equals(PlayerColor.BLACK) &&
+                                        piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+                        if (!expectedBlackRooka8Status) {
+                            throw new RuntimeException("There should be a black rook in a8 which has never moved before");
+                        }
+                        piece = chessboard.getPiece(0, 7);
+                        boolean expectedBlackRookh8Status =
+                                piece.getName().equals(PieceNames.ROOK) &&
+                                        piece.getColor().equals(PlayerColor.BLACK) &&
+                                        piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+                        if (!expectedBlackRookh8Status) {
+                            throw new RuntimeException("There should be a black rook in h8 which has never moved before");
+                        }
+                        piece = chessboard.getPiece(7, 7);
+                        boolean expectedWhiteRookh1Status =
+                                piece.getName().equals(PieceNames.ROOK) &&
+                                        piece.getColor().equals(PlayerColor.WHITE) &&
+                                        piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_NEVER_MOVED);
+                        if (!expectedWhiteRookh1Status) {
+                            throw new RuntimeException("There should be a white rook in h1 which has never moved before");
+                        }
                         chessboard.setBlackKingsideCastlingPossibleFromFEN(true);
                         chessboard.setBlackQueensideCastlingPossibleFromFEN(true);
                         chessboard.setWhiteKingsideCastlingPossibleFromFEN(false);
                         chessboard.setWhiteQueensideCastlingPossibleFromFEN(true);
                     } else {
-                        assert false : "The 3-char arg string " + fenSection + " is wrong.";
+                        throw new RuntimeException("The 3-char arg string " + fenSection + " is wrong.");
                     }
                 }
             }
@@ -803,7 +878,7 @@ public class ChessGame {
                         if (king.getColor().equals(PlayerColor.BLACK)) {
                             chessboard.setBlackKingPosition(new Position(row, col));
                             if (!(row == 0 && col == 4)) {
-                                king.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_MOVED_ALREADY);
+                                king.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
                                 log.debug("Black King is flagged as having moved because it is not on e8.");
                                 assert !chessboard.isBlackKingsideCastlingPossibleFromFEN() &&
                                         !chessboard.isBlackQueensideCastlingPossibleFromFEN() : "Black cannot castle.";
@@ -813,7 +888,7 @@ public class ChessGame {
                         } else {
                             chessboard.setWhiteKingPosition(new Position(row, col));
                             if (!(row == 7 && col == 4)) {
-                                king.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_MOVED_ALREADY);
+                                king.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
                                 log.debug("White King is flagged as having moved because it is not on e1.");
                                 assert !chessboard.isWhiteKingsideCastlingPossibleFromFEN() &&
                                         !chessboard.isWhiteQueensideCastlingPossibleFromFEN() : "White cannot castle.";
@@ -826,7 +901,7 @@ public class ChessGame {
                         Rook rook = (Rook) piece;
                         if (rook.getColor().equals(PlayerColor.BLACK)) {
                             if (row != 0 || (col != 0 && col != 7)){
-                                rook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_MOVED_ALREADY);
+                                rook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
                                 log.debug("Black Rook {} is flaggedAsHavingAlreadyMoved because it is not " +
                                         "on any of its initial positions.", rook);
                             } else {
@@ -834,7 +909,7 @@ public class ChessGame {
                             }
                         } else {
                             if (row != 7 || (col != 0 && col != 7)) {
-                                rook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_MOVED_ALREADY);
+                                rook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_ALREADY_MOVED);
                                 log.debug("White Rook {} is flaggedAsHavingAlreadyMoved because it is not on any of its initial positions.", rook);
                             } else{
                                 rook.setIsFlaggedAsHavingAlreadyMoved(PieceStatus.WAS_NEVER_MOVED);

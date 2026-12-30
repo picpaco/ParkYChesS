@@ -100,7 +100,7 @@ public class King extends Piece {
         boolean isKingAtHome;
         Position rookHomePosition;
         log.debug("Is {} king flagged as having already moved? {}.", getColor(), getIsFlaggedAsHavingAlreadyMoved());
-        if (getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_MOVED_ALREADY)) {
+        if (getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_ALREADY_MOVED)) {
             log.debug("King is flagged as having already moved.");
             return false;
         }
@@ -147,7 +147,7 @@ public class King extends Piece {
         boolean isQueensideCastlePossibleFromFEN;
         boolean isKingAtHome;
         Position rookHomePosition;
-        if (getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_MOVED_ALREADY)) {
+        if (getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_ALREADY_MOVED)) {
             log.debug("King is flagged as having already moved.");
             return false;
         }

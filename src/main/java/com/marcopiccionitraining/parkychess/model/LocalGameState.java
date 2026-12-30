@@ -94,8 +94,8 @@ public class LocalGameState {
         if (!(chessboard.isEmpty(new Position(0,7)))) {
             Piece piece = chessboard.getPiece(0, 7);
             if (piece.getName().equals(PieceNames.ROOK) && piece.getColor().equals(PlayerColor.BLACK)) {
-                if(piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_MOVED_ALREADY)) {
-                    blackKingsideRookStatus = PieceStatus.WAS_MOVED_ALREADY;
+                if(piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_ALREADY_MOVED)) {
+                    blackKingsideRookStatus = PieceStatus.WAS_ALREADY_MOVED;
                 } else {
                     blackKingsideRookStatus = PieceStatus.WAS_NEVER_MOVED;
                 }
@@ -104,8 +104,8 @@ public class LocalGameState {
         if (!(chessboard.isEmpty(new Position(7, 7)))) {
             Piece piece = chessboard.getPiece(7, 7);
             if (piece.getName().equals(PieceNames.ROOK) && piece.getColor().equals(PlayerColor.WHITE)) {
-                if(piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_MOVED_ALREADY)) {
-                    whiteKingsideRookStatus = PieceStatus.WAS_MOVED_ALREADY;
+                if(piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_ALREADY_MOVED)) {
+                    whiteKingsideRookStatus = PieceStatus.WAS_ALREADY_MOVED;
                 } else {
                     whiteKingsideRookStatus = PieceStatus.WAS_NEVER_MOVED;
                 }
@@ -114,8 +114,8 @@ public class LocalGameState {
         if (!(chessboard.isEmpty(new Position(0, 0)))) {
             Piece piece = chessboard.getPiece(0, 0);
             if (piece.getName().equals(PieceNames.ROOK) && piece.getColor().equals(PlayerColor.BLACK)) {
-                if(piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_MOVED_ALREADY)) {
-                    blackQueensideRookStatus = PieceStatus.WAS_MOVED_ALREADY;
+                if(piece.getIsFlaggedAsHavingAlreadyMoved().equals(PieceStatus.WAS_ALREADY_MOVED)) {
+                    blackQueensideRookStatus = PieceStatus.WAS_ALREADY_MOVED;
                 } else {
                     blackQueensideRookStatus = PieceStatus.WAS_NEVER_MOVED;
                 }
@@ -125,8 +125,8 @@ public class LocalGameState {
             Piece piece = chessboard.getPiece(7, 0);
             if (piece.getName().equals(PieceNames.ROOK) && piece.getColor().equals(PlayerColor.WHITE)) {
                 switch (piece.getIsFlaggedAsHavingAlreadyMoved()) {
-                    case WAS_MOVED_ALREADY:
-                        whiteQueensideRookStatus = PieceStatus.WAS_MOVED_ALREADY;
+                    case WAS_ALREADY_MOVED:
+                        whiteQueensideRookStatus = PieceStatus.WAS_ALREADY_MOVED;
                         break;
                     case WAS_NEVER_MOVED:
                         whiteQueensideRookStatus = PieceStatus.WAS_NEVER_MOVED;
